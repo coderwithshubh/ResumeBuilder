@@ -2,8 +2,11 @@
 import dns from "node:dns";
 import mongoose from "mongoose";
 
-// Google DNS for local SRV lookup
-dns.setServers(["8.8.8.8", "8.8.4.4"]);
+// Use Google DNS locally to resolve MongoDB SRV records.
+// Vercel will use its default DNS configuration.
+if (process.env.VERCEL !== "1") {
+    dns.setServers(["8.8.8.8", "8.8.4.4"]);
+}
 
 let cached = globalThis.mongooseConnection;
 
@@ -21,12 +24,12 @@ const connectDB = async () => {
         throw new Error("MONGODB_URI environment variable is missing");
     }
 
-    // Reuse existing connection
+    // Reuse an existing active connection
     if (cached.conn && mongoose.connection.readyState === 1) {
         return cached.conn;
     }
 
-    // Create connection only once
+    // Reuse an ongoing connection attempt
     if (!cached.promise) {
         cached.promise = mongoose.connect(MONGODB_URI, {
             bufferCommands: false,
@@ -41,6 +44,7 @@ const connectDB = async () => {
         .catch((error) => {
             cached.conn = null;
             cached.promise = null;
+
             console.error("MongoDB connection failed:", error.message);
             throw error;
         });
