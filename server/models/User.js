@@ -70,12 +70,9 @@ const UserSchema = new mongoose.Schema(
     }
 );
 
-// Explicit unique email index
-UserSchema.index({ email: 1 }, { unique: true });
-
 // Compare entered password with stored bcrypt hash
 UserSchema.methods.comparePassword = async function (password) {
-    return await bcrypt.compare(password, this.password);
+    return bcrypt.compare(password, this.password);
 };
 
 const User =
