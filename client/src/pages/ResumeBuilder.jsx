@@ -276,14 +276,18 @@ const normalizeResumeData = (resume = {}) => {
 ---------------------------------- */
 
 const ResumeBuilder = () => {
+
     const { resumeId } = useParams()
 
     const { token } = useSelector(
         state => state.auth
     )
 
-    // Main resume data
+
+    // Main Resume Data
+
     const [resumeData, setResumeData] = useState(() => {
+
         const existingResume = dummyResumeData.find(
             resume => resume._id === resumeId
         )
@@ -317,7 +321,9 @@ const ResumeBuilder = () => {
         )
     })
 
-    // Editor states
+
+    // Editor States
+
     const [activeSectionIndex, setActiveSectionIndex] = useState(0)
     const [removeBackground, setRemoveBackground] = useState(false)
     const [isSaving, setIsSaving] = useState(false)
@@ -325,17 +331,26 @@ const ResumeBuilder = () => {
     const [isChangingVisibility, setIsChangingVisibility] = useState(false)
 
 
+    // PDF Download Settings
+
+    const [showDownloadOptions, setShowDownloadOptions] = useState(false)
+    const [pdfLayout, setPdfLayout] = useState("multiple")
+
+
     /* ----------------------------------
        Load Existing Resume
     ---------------------------------- */
 
     useEffect(() => {
+
         if (!token || !resumeId) return
 
         let isMounted = true
 
         const loadExistingResume = async () => {
+
             try {
+
                 const { data } = await api.get(
                     `/api/resumes/get/${resumeId}`,
                     {
@@ -348,6 +363,7 @@ const ResumeBuilder = () => {
                 if (!isMounted) return
 
                 if (data.resume) {
+
                     const normalizedData = normalizeResumeData(
                         data.resume
                     )
@@ -357,8 +373,11 @@ const ResumeBuilder = () => {
                     document.title =
                         data.resume.title || "Resume Builder"
                 }
+
             } catch (error) {
+
                 if (isMounted) {
+
                     console.error(
                         "Error loading resume:",
                         error
@@ -374,6 +393,7 @@ const ResumeBuilder = () => {
         return () => {
             isMounted = false
         }
+
     }, [token, resumeId])
 
 
@@ -432,10 +452,12 @@ const ResumeBuilder = () => {
     ---------------------------------- */
 
     const updateResumeData = (field, value) => {
+
         setResumeData(prev => ({
             ...prev,
             [field]: value
         }))
+
     }
 
 
@@ -444,6 +466,7 @@ const ResumeBuilder = () => {
     ---------------------------------- */
 
     const changeResumeVisibility = async () => {
+
         if (isChangingVisibility) return
 
         if (!token || !resumeId) {
@@ -454,6 +477,7 @@ const ResumeBuilder = () => {
         setIsChangingVisibility(true)
 
         try {
+
             const nextVisibility = !resumeData.public
 
             const formData = new FormData()
@@ -485,15 +509,20 @@ const ResumeBuilder = () => {
             toast.success(
                 data.message || "Resume visibility updated"
             )
+
         } catch (error) {
+
             console.error(
                 "Error changing resume visibility:",
                 error
             )
 
             toast.error("Unable to change resume visibility")
+
         } finally {
+
             setIsChangingVisibility(false)
+
         }
     }
 
@@ -503,13 +532,18 @@ const ResumeBuilder = () => {
     ---------------------------------- */
 
     const handleShare = async () => {
+
         if (isDownloading) return
 
         setIsDownloading(true)
 
         try {
-            // Generate actual PDF Blob
-            const pdfBlob = await generateResumePDF()
+
+            // Generate actual PDF using multiple-page layout
+
+            const pdfBlob = await generateResumePDF({
+                layout: "multiple"
+            })
 
             const file = new File(
                 [pdfBlob],
@@ -520,6 +554,7 @@ const ResumeBuilder = () => {
             )
 
             // Check browser support for file sharing
+
             const canShareFile =
                 navigator.share &&
                 navigator.canShare &&
@@ -528,6 +563,7 @@ const ResumeBuilder = () => {
                 })
 
             if (canShareFile) {
+
                 await navigator.share({
                     files: [file],
                     title: "My Resume",
@@ -535,11 +571,15 @@ const ResumeBuilder = () => {
                 })
 
                 toast.success("Resume shared successfully")
+
             } else {
-                // Fallback: download PDF for manual attachment
+
+                // Fallback: Download PDF for manual attachment
+
                 const fileUrl = URL.createObjectURL(pdfBlob)
 
                 const link = document.createElement("a")
+
                 link.href = fileUrl
                 link.download = "My_Resume.pdf"
 
@@ -555,8 +595,11 @@ const ResumeBuilder = () => {
                     "PDF downloaded. Attach it manually in WhatsApp."
                 )
             }
+
         } catch (error) {
+
             if (error.name !== "AbortError") {
+
                 console.error(
                     "PDF share error:",
                     error
@@ -564,8 +607,11 @@ const ResumeBuilder = () => {
 
                 toast.error("Unable to share resume PDF")
             }
+
         } finally {
+
             setIsDownloading(false)
+
         }
     }
 
@@ -575,14 +621,23 @@ const ResumeBuilder = () => {
     ---------------------------------- */
 
     const downloadResume = async () => {
+
         if (isDownloading) return
 
         setIsDownloading(true)
 
         try {
-            await downloadResumeAsPDF()
+
+            await downloadResumeAsPDF({
+                layout: pdfLayout
+            })
+
             toast.success("Resume PDF downloaded successfully")
+
+            setShowDownloadOptions(false)
+
         } catch (error) {
+
             console.error(
                 "Download error:",
                 error
@@ -591,8 +646,11 @@ const ResumeBuilder = () => {
             toast.error(
                 "Unable to generate PDF. Please try again."
             )
+
         } finally {
+
             setIsDownloading(false)
+
         }
     }
 
@@ -602,6 +660,7 @@ const ResumeBuilder = () => {
     ---------------------------------- */
 
     const saveResume = async () => {
+
         if (!token || !resumeId) {
             throw new Error(
                 "Resume ID or authentication token is missing"
@@ -609,6 +668,7 @@ const ResumeBuilder = () => {
         }
 
         try {
+
             const updatedResumeData = {
                 ...resumeData,
 
@@ -626,6 +686,7 @@ const ResumeBuilder = () => {
             }
 
             // Upload image separately from JSON
+
             const image = resumeData.personal_info?.image
 
             const isImageFile =
@@ -649,17 +710,21 @@ const ResumeBuilder = () => {
             )
 
             if (removeBackground) {
+
                 formData.append(
                     "removeBackground",
                     "yes"
                 )
+
             }
 
             if (isImageFile) {
+
                 formData.append(
                     "image",
                     image
                 )
+
             }
 
             const { data } = await api.put(
@@ -673,19 +738,24 @@ const ResumeBuilder = () => {
             )
 
             if (data.resume) {
+
                 setResumeData(
                     normalizeResumeData(data.resume)
                 )
+
             }
 
             return data
+
         } catch (error) {
+
             console.error(
                 "Error saving resume:",
                 error
             )
 
             throw error
+
         }
     }
 
@@ -695,11 +765,13 @@ const ResumeBuilder = () => {
     ---------------------------------- */
 
     const handleSaveResume = async () => {
+
         if (isSaving) return
 
         setIsSaving(true)
 
         try {
+
             await toast.promise(
                 saveResume(),
                 {
@@ -708,10 +780,15 @@ const ResumeBuilder = () => {
                     error: "Unable to save resume. Please try again."
                 }
             )
+
         } catch (error) {
+
             console.error("Save action failed:", error)
+
         } finally {
+
             setIsSaving(false)
+
         }
     }
 
@@ -721,18 +798,22 @@ const ResumeBuilder = () => {
     ---------------------------------- */
 
     const goToPreviousSection = () => {
+
         setActiveSectionIndex(prev =>
             Math.max(prev - 1, 0)
         )
+
     }
 
     const goToNextSection = () => {
+
         setActiveSectionIndex(prev =>
             Math.min(
                 prev + 1,
                 sections.length - 1
             )
         )
+
     }
 
 
@@ -741,11 +822,13 @@ const ResumeBuilder = () => {
     ---------------------------------- */
 
     return (
+
         <div>
 
             {/* Back to Dashboard */}
 
             <div className="max-w-7xl mx-auto px-4 py-6">
+
                 <Link
                     to="/app"
                     className="inline-flex gap-2 items-center text-slate-500 hover:text-slate-700 transition-all"
@@ -753,10 +836,12 @@ const ResumeBuilder = () => {
                     <ArrowLeftIcon className="size-4" />
                     Back to Dashboard
                 </Link>
+
             </div>
 
 
             <div className="max-w-7xl mx-auto px-4 pb-8">
+
                 <div className="grid lg:grid-cols-12 gap-8">
 
 
@@ -813,6 +898,7 @@ const ResumeBuilder = () => {
                                 <div className="flex items-center">
 
                                     {activeSectionIndex !== 0 && (
+
                                         <button
                                             type="button"
                                             onClick={goToPreviousSection}
@@ -821,6 +907,7 @@ const ResumeBuilder = () => {
                                             <ChevronLeft className="size-4" />
                                             Previous
                                         </button>
+
                                     )}
 
                                     <button
@@ -845,12 +932,14 @@ const ResumeBuilder = () => {
                             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-6">
 
                                 {sections.map((section, index) => {
+
                                     const Icon = section.icon
 
                                     const isActive =
                                         activeSectionIndex === index
 
                                     return (
+
                                         <button
                                             key={section.id}
                                             type="button"
@@ -863,13 +952,17 @@ const ResumeBuilder = () => {
                                                     : "bg-gray-50 text-gray-600 hover:bg-gray-100"
                                             }`}
                                         >
+
                                             <Icon className="size-4 shrink-0" />
 
                                             <span className="truncate">
                                                 {section.name}
                                             </span>
+
                                         </button>
+
                                     )
+
                                 })}
 
                             </div>
@@ -883,6 +976,7 @@ const ResumeBuilder = () => {
                                 {/* Personal Information */}
 
                                 {activeSection.id === "personal" && (
+
                                     <PersonalInfoForm
                                         data={resumeData.personal_info}
                                         onChange={(data) =>
@@ -894,12 +988,14 @@ const ResumeBuilder = () => {
                                         removeBackground={removeBackground}
                                         setRemoveBackground={setRemoveBackground}
                                     />
+
                                 )}
 
 
                                 {/* Professional Summary */}
 
                                 {activeSection.id === "summary" && (
+
                                     <ProfessionalSummaryForm
                                         data={resumeData.professional_summary}
                                         onChange={(data) =>
@@ -910,12 +1006,14 @@ const ResumeBuilder = () => {
                                         }
                                         setResumeData={setResumeData}
                                     />
+
                                 )}
 
 
                                 {/* Work Experience */}
 
                                 {activeSection.id === "experience" && (
+
                                     <ExperienceForm
                                         data={resumeData.experience}
                                         onChange={(data) =>
@@ -925,12 +1023,14 @@ const ResumeBuilder = () => {
                                             )
                                         }
                                     />
+
                                 )}
 
 
                                 {/* Education */}
 
                                 {activeSection.id === "education" && (
+
                                     <EducationForm
                                         data={resumeData.education}
                                         onChange={(data) =>
@@ -940,12 +1040,14 @@ const ResumeBuilder = () => {
                                             )
                                         }
                                     />
+
                                 )}
 
 
                                 {/* Projects */}
 
                                 {activeSection.id === "projects" && (
+
                                     <ProjectForm
                                         data={resumeData.project}
                                         onChange={(data) =>
@@ -955,12 +1057,14 @@ const ResumeBuilder = () => {
                                             )
                                         }
                                     />
+
                                 )}
 
 
                                 {/* Skills */}
 
                                 {activeSection.id === "skills" && (
+
                                     <SkillsForm
                                         data={resumeData.skills}
                                         onChange={(data) =>
@@ -970,12 +1074,14 @@ const ResumeBuilder = () => {
                                             )
                                         }
                                     />
+
                                 )}
 
 
                                 {/* Certifications */}
 
                                 {activeSection.id === "certifications" && (
+
                                     <CertificationsForm
                                         data={resumeData.certifications}
                                         onChange={(data) =>
@@ -985,12 +1091,14 @@ const ResumeBuilder = () => {
                                             )
                                         }
                                     />
+
                                 )}
 
 
                                 {/* Languages */}
 
                                 {activeSection.id === "languages" && (
+
                                     <LanguagesForm
                                         data={resumeData.languages}
                                         onChange={(data) =>
@@ -1000,6 +1108,7 @@ const ResumeBuilder = () => {
                                             )
                                         }
                                     />
+
                                 )}
 
                             </div>
@@ -1020,6 +1129,7 @@ const ResumeBuilder = () => {
                             </button>
 
                         </div>
+
                     </div>
 
 
@@ -1038,19 +1148,23 @@ const ResumeBuilder = () => {
                                 {/* Share Actual PDF */}
 
                                 {resumeData.public && (
+
                                     <button
                                         type="button"
                                         onClick={handleShare}
                                         disabled={isDownloading}
                                         className="flex items-center p-2 px-4 gap-2 text-xs bg-gradient-to-br from-blue-100 to-blue-200 text-blue-600 rounded-lg ring-blue-300 hover:ring transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                                     >
+
                                         <Share2Icon className="size-4" />
 
                                         {isDownloading
                                             ? "Preparing..."
                                             : "Share PDF"
                                         }
+
                                     </button>
+
                                 )}
 
 
@@ -1062,6 +1176,7 @@ const ResumeBuilder = () => {
                                     disabled={isChangingVisibility}
                                     className="flex items-center p-2 px-4 gap-2 text-xs bg-gradient-to-br from-purple-100 to-purple-200 text-purple-600 ring-purple-300 rounded-lg hover:ring transition-colors disabled:opacity-50"
                                 >
+
                                     {resumeData.public
                                         ? <EyeIcon className="size-4" />
                                         : <EyeOffIcon className="size-4" />
@@ -1073,6 +1188,7 @@ const ResumeBuilder = () => {
                                             ? "Public"
                                             : "Private"
                                     }
+
                                 </button>
 
 
@@ -1080,21 +1196,171 @@ const ResumeBuilder = () => {
 
                                 <button
                                     type="button"
-                                    onClick={downloadResume}
+                                    onClick={() => setShowDownloadOptions(true)}
                                     disabled={isDownloading}
                                     className="flex items-center gap-2 px-6 py-2 text-xs bg-gradient-to-br from-green-100 to-green-200 text-green-600 rounded-lg ring-green-300 hover:ring transition-colors disabled:opacity-50"
                                 >
+
                                     <DownloadIcon className="size-4" />
 
                                     {isDownloading
                                         ? "Preparing..."
                                         : "Download"
                                     }
+
                                 </button>
 
                             </div>
 
                         </div>
+
+
+                        {/* PDF DOWNLOAD SETTINGS MODAL */}
+
+                        {showDownloadOptions && (
+
+                            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+
+                                <div
+                                    role="dialog"
+                                    aria-modal="true"
+                                    aria-labelledby="pdf-download-title"
+                                    className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl"
+                                >
+
+                                    {/* Modal Header */}
+
+                                    <div className="mb-5 flex items-center justify-between">
+
+                                        <h2
+                                            id="pdf-download-title"
+                                            className="text-xl font-semibold text-gray-800"
+                                        >
+                                            Download Resume
+                                        </h2>
+
+                                        <button
+                                            type="button"
+                                            onClick={() => setShowDownloadOptions(false)}
+                                            disabled={isDownloading}
+                                            aria-label="Close download settings"
+                                            className="text-gray-500 hover:text-gray-800 disabled:opacity-50"
+                                        >
+                                            ✕
+                                        </button>
+
+                                    </div>
+
+
+                                    <p className="mb-5 text-sm text-gray-500">
+                                        Select your preferred PDF layout.
+                                    </p>
+
+
+                                    {/* Multiple Pages Option */}
+
+                                    <label
+                                        className={`mb-3 flex cursor-pointer items-start gap-3 rounded-lg border p-4 ${
+                                            pdfLayout === "multiple"
+                                                ? "border-green-500 bg-green-50"
+                                                : "border-gray-200"
+                                        }`}
+                                    >
+
+                                        <input
+                                            type="radio"
+                                            name="pdfLayout"
+                                            value="multiple"
+                                            checked={pdfLayout === "multiple"}
+                                            onChange={() => setPdfLayout("multiple")}
+                                            className="mt-1 accent-green-600"
+                                        />
+
+                                        <div>
+
+                                            <p className="font-semibold text-gray-800">
+                                                Multiple Pages
+
+                                                <span className="ml-2 text-xs text-green-600">
+                                                    Recommended
+                                                </span>
+                                            </p>
+
+                                            <p className="mt-1 text-sm text-gray-500">
+                                                Preserve the original resume size, font, icons and spacing. Continue onto additional A4 pages when required.
+                                            </p>
+
+                                        </div>
+
+                                    </label>
+
+
+                                    {/* Single Page Option */}
+
+                                    <label
+                                        className={`flex cursor-pointer items-start gap-3 rounded-lg border p-4 ${
+                                            pdfLayout === "single"
+                                                ? "border-blue-500 bg-blue-50"
+                                                : "border-gray-200"
+                                        }`}
+                                    >
+
+                                        <input
+                                            type="radio"
+                                            name="pdfLayout"
+                                            value="single"
+                                            checked={pdfLayout === "single"}
+                                            onChange={() => setPdfLayout("single")}
+                                            className="mt-1 accent-blue-600"
+                                        />
+
+                                        <div>
+
+                                            <p className="font-semibold text-gray-800">
+                                                Fit on One Page
+                                            </p>
+
+                                            <p className="mt-1 text-sm text-gray-500">
+                                                Fit the entire resume onto one A4 page. Text may become smaller.
+                                            </p>
+
+                                        </div>
+
+                                    </label>
+
+
+                                    {/* Modal Footer */}
+
+                                    <div className="mt-6 flex justify-end gap-3">
+
+                                        <button
+                                            type="button"
+                                            onClick={() => setShowDownloadOptions(false)}
+                                            disabled={isDownloading}
+                                            className="rounded-lg border px-4 py-2 text-sm text-gray-600 hover:bg-gray-50 disabled:opacity-50"
+                                        >
+                                            Cancel
+                                        </button>
+
+                                        <button
+                                            type="button"
+                                            onClick={downloadResume}
+                                            disabled={isDownloading}
+                                            className="rounded-lg bg-green-600 px-5 py-2 text-sm font-medium text-white hover:bg-green-700 disabled:opacity-50"
+                                        >
+                                            {isDownloading
+                                                ? "Generating PDF..."
+                                                : "Download PDF"
+                                            }
+                                        </button>
+
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        )}
 
 
                         {/* Resume Preview */}
@@ -1108,8 +1374,11 @@ const ResumeBuilder = () => {
                     </div>
 
                 </div>
+
             </div>
+
         </div>
+
     )
 }
 
