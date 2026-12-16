@@ -2,7 +2,11 @@
 import { useState, useEffect } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { dummyResumeData } from '../assets/assets'
-import { downloadResumeAsPDF } from '../utils/resumePdf'
+
+import {
+    downloadResumeAsPDF,
+    generateResumePDF
+} from '../utils/resumePdf'
 
 import {
     ArrowLeftIcon,
@@ -44,26 +48,23 @@ import toast from "react-hot-toast"
 ---------------------------------- */
 
 const normalizeSkill = (skill) => {
-
     if (typeof skill === "string") {
+        const value = skill.trim()
 
-        const value = skill.trim();
+        if (!value) return null
 
-        if (!value) return null;
-
-        const separatorIndex = value.indexOf(":");
+        const separatorIndex = value.indexOf(":")
 
         if (separatorIndex > 0) {
-
             const category = value
                 .slice(0, separatorIndex)
                 .replace(/[-\s]+$/, "")
-                .trim();
+                .trim()
 
             const itemsText = value
                 .slice(separatorIndex + 1)
                 .replace(/^[-\s]+/, "")
-                .trim();
+                .trim()
 
             if (category && itemsText) {
                 return {
@@ -72,29 +73,28 @@ const normalizeSkill = (skill) => {
                         .split(",")
                         .map(item => item.trim())
                         .filter(Boolean)
-                };
+                }
             }
         }
 
         return {
             category: "",
             items: [value]
-        };
+        }
     }
 
     if (skill && typeof skill === "object") {
-
         const category =
             skill.category ||
             skill.name ||
             skill.title ||
-            "";
+            ""
 
         const rawItems =
             skill.items ??
             skill.skills ??
             skill.value ??
-            "";
+            ""
 
         const items = Array.isArray(rawItems)
             ? rawItems
@@ -105,23 +105,23 @@ const normalizeSkill = (skill) => {
                     .split(",")
                     .map(item => item.trim())
                     .filter(Boolean)
-                : [];
+                : []
 
         if (
             items.length === 0 &&
             typeof skill.text === "string" &&
             skill.text.trim()
         ) {
-            items.push(skill.text.trim());
+            items.push(skill.text.trim())
         }
 
         return items.length || category
             ? { ...skill, category, items }
-            : null;
+            : null
     }
 
-    return null;
-};
+    return null
+}
 
 
 /* ----------------------------------
@@ -129,13 +129,12 @@ const normalizeSkill = (skill) => {
 ---------------------------------- */
 
 const normalizeCertification = (certification) => {
-
     if (typeof certification === "string") {
         return {
             name: certification,
             issuer: "",
             year: ""
-        };
+        }
     }
 
     if (certification && typeof certification === "object") {
@@ -144,11 +143,11 @@ const normalizeCertification = (certification) => {
             name: certification.name || "",
             issuer: certification.issuer || "",
             year: certification.year || ""
-        };
+        }
     }
 
-    return null;
-};
+    return null
+}
 
 
 /* ----------------------------------
@@ -156,17 +155,16 @@ const normalizeCertification = (certification) => {
 ---------------------------------- */
 
 const normalizeLanguage = (language) => {
-
     if (typeof language === "string") {
-        return language.trim();
+        return language.trim()
     }
 
     if (language && typeof language === "object") {
-        return language.name || "";
+        return language.name || ""
     }
 
-    return "";
-};
+    return ""
+}
 
 
 /* ----------------------------------
@@ -174,26 +172,24 @@ const normalizeLanguage = (language) => {
 ---------------------------------- */
 
 const normalizeResumeData = (resume = {}) => {
-
     const safeResume =
         resume && typeof resume === "object"
             ? resume
-            : {};
+            : {}
 
     const oldPersonalInfo =
         safeResume.personal_info &&
         typeof safeResume.personal_info === "object"
             ? safeResume.personal_info
-            : {};
+            : {}
 
     const parseBoolean = (value) => {
-
         if (typeof value === "string") {
-            return value.toLowerCase() === "true";
+            return value.toLowerCase() === "true"
         }
 
-        return value === true;
-    };
+        return value === true
+    }
 
     return {
         ...safeResume,
@@ -271,8 +267,8 @@ const normalizeResumeData = (resume = {}) => {
         accent_color: safeResume.accent_color || "#3B82F6",
 
         public: parseBoolean(safeResume.public)
-    };
-};
+    }
+}
 
 
 /* ----------------------------------
@@ -280,20 +276,17 @@ const normalizeResumeData = (resume = {}) => {
 ---------------------------------- */
 
 const ResumeBuilder = () => {
-
-    const { resumeId } = useParams();
+    const { resumeId } = useParams()
 
     const { token } = useSelector(
         state => state.auth
-    );
-
+    )
 
     // Main resume data
     const [resumeData, setResumeData] = useState(() => {
-
         const existingResume = dummyResumeData.find(
             resume => resume._id === resumeId
-        );
+        )
 
         return normalizeResumeData(
             existingResume || {
@@ -321,20 +314,15 @@ const ResumeBuilder = () => {
                 accent_color: "#3B82F6",
                 public: false
             }
-        );
-    });
-
+        )
+    })
 
     // Editor states
-    const [activeSectionIndex, setActiveSectionIndex] = useState(0);
-
-    const [removeBackground, setRemoveBackground] = useState(false);
-
-    const [isSaving, setIsSaving] = useState(false);
-
-    const [isDownloading, setIsDownloading] = useState(false);
-
-    const [isChangingVisibility, setIsChangingVisibility] = useState(false);
+    const [activeSectionIndex, setActiveSectionIndex] = useState(0)
+    const [removeBackground, setRemoveBackground] = useState(false)
+    const [isSaving, setIsSaving] = useState(false)
+    const [isDownloading, setIsDownloading] = useState(false)
+    const [isChangingVisibility, setIsChangingVisibility] = useState(false)
 
 
     /* ----------------------------------
@@ -342,15 +330,12 @@ const ResumeBuilder = () => {
     ---------------------------------- */
 
     useEffect(() => {
+        if (!token || !resumeId) return
 
-        if (!token || !resumeId) return;
-
-        let isMounted = true;
+        let isMounted = true
 
         const loadExistingResume = async () => {
-
             try {
-
                 const { data } = await api.get(
                     `/api/resumes/get/${resumeId}`,
                     {
@@ -358,43 +343,38 @@ const ResumeBuilder = () => {
                             Authorization: token
                         }
                     }
-                );
+                )
 
-                if (!isMounted) return;
+                if (!isMounted) return
 
                 if (data.resume) {
-
                     const normalizedData = normalizeResumeData(
                         data.resume
-                    );
+                    )
 
-                    setResumeData(normalizedData);
+                    setResumeData(normalizedData)
 
                     document.title =
-                        data.resume.title || "Resume Builder";
+                        data.resume.title || "Resume Builder"
                 }
-
             } catch (error) {
-
                 if (isMounted) {
-
                     console.error(
                         "Error loading resume:",
                         error
-                    );
+                    )
 
-                    toast.error("Unable to load resume");
+                    toast.error("Unable to load resume")
                 }
             }
-        };
+        }
 
-        loadExistingResume();
+        loadExistingResume()
 
         return () => {
-            isMounted = false;
-        };
-
-    }, [token, resumeId]);
+            isMounted = false
+        }
+    }, [token, resumeId])
 
 
     /* ----------------------------------
@@ -442,9 +422,9 @@ const ResumeBuilder = () => {
             name: "Languages",
             icon: Languages
         }
-    ];
+    ]
 
-    const activeSection = sections[activeSectionIndex];
+    const activeSection = sections[activeSectionIndex]
 
 
     /* ----------------------------------
@@ -452,12 +432,11 @@ const ResumeBuilder = () => {
     ---------------------------------- */
 
     const updateResumeData = (field, value) => {
-
         setResumeData(prev => ({
             ...prev,
             [field]: value
-        }));
-    };
+        }))
+    }
 
 
     /* ----------------------------------
@@ -465,30 +444,28 @@ const ResumeBuilder = () => {
     ---------------------------------- */
 
     const changeResumeVisibility = async () => {
-
-        if (isChangingVisibility) return;
+        if (isChangingVisibility) return
 
         if (!token || !resumeId) {
-            toast.error("Resume authentication details are missing");
-            return;
+            toast.error("Resume authentication details are missing")
+            return
         }
 
-        setIsChangingVisibility(true);
+        setIsChangingVisibility(true)
 
         try {
+            const nextVisibility = !resumeData.public
 
-            const nextVisibility = !resumeData.public;
+            const formData = new FormData()
 
-            const formData = new FormData();
-
-            formData.append("resumeId", resumeId);
+            formData.append("resumeId", resumeId)
 
             formData.append(
                 "resumeData",
                 JSON.stringify({
                     public: nextVisibility
                 })
-            );
+            )
 
             const { data } = await api.put(
                 '/api/resumes/update',
@@ -498,81 +475,99 @@ const ResumeBuilder = () => {
                         Authorization: token
                     }
                 }
-            );
+            )
 
             setResumeData(prev => ({
                 ...prev,
                 public: nextVisibility
-            }));
+            }))
 
             toast.success(
                 data.message || "Resume visibility updated"
-            );
-
+            )
         } catch (error) {
-
             console.error(
                 "Error changing resume visibility:",
                 error
-            );
+            )
 
-            toast.error("Unable to change resume visibility");
-
+            toast.error("Unable to change resume visibility")
         } finally {
-
-            setIsChangingVisibility(false);
+            setIsChangingVisibility(false)
         }
-    };
+    }
 
 
     /* ----------------------------------
-       Share Resume
+       Share Actual PDF File
     ---------------------------------- */
 
     const handleShare = async () => {
+        if (isDownloading) return
 
-        if (!resumeId) {
-            toast.error("Resume ID is missing");
-            return;
-        }
-
-        const frontendUrl =
-            window.location.href.split('/app/')[0];
-
-        const resumeUrl =
-            `${frontendUrl}/view/${resumeId}`;
+        setIsDownloading(true)
 
         try {
+            // Generate actual PDF Blob
+            const pdfBlob = await generateResumePDF()
 
-            if (navigator.share) {
+            const file = new File(
+                [pdfBlob],
+                "My_Resume.pdf",
+                {
+                    type: "application/pdf"
+                }
+            )
 
+            // Check browser support for file sharing
+            const canShareFile =
+                navigator.share &&
+                navigator.canShare &&
+                navigator.canShare({
+                    files: [file]
+                })
+
+            if (canShareFile) {
                 await navigator.share({
-                    url: resumeUrl,
-                    text: "My Resume"
-                });
+                    files: [file],
+                    title: "My Resume",
+                    text: "Please find my resume attached."
+                })
 
-            } else if (navigator.clipboard?.writeText) {
-
-                await navigator.clipboard.writeText(resumeUrl);
-
-                toast.success("Resume link copied");
-
+                toast.success("Resume shared successfully")
             } else {
+                // Fallback: download PDF for manual attachment
+                const fileUrl = URL.createObjectURL(pdfBlob)
 
-                window.prompt(
-                    "Copy your resume link:",
-                    resumeUrl
-                );
+                const link = document.createElement("a")
+                link.href = fileUrl
+                link.download = "My_Resume.pdf"
+
+                document.body.appendChild(link)
+                link.click()
+                link.remove()
+
+                setTimeout(() => {
+                    URL.revokeObjectURL(fileUrl)
+                }, 1000)
+
+                toast.success(
+                    "PDF downloaded. Attach it manually in WhatsApp."
+                )
             }
-
         } catch (error) {
-
             if (error.name !== "AbortError") {
-                console.error("Share error:", error);
-                toast.error("Unable to share resume");
+                console.error(
+                    "PDF share error:",
+                    error
+                )
+
+                toast.error("Unable to share resume PDF")
             }
+        } finally {
+            setIsDownloading(false)
         }
-    };
+    }
 
 
     /* ----------------------------------
@@ -580,31 +575,26 @@ const ResumeBuilder = () => {
     ---------------------------------- */
 
     const downloadResume = async () => {
+        if (isDownloading) return
 
-        if (isDownloading) return;
-
-        setIsDownloading(true);
+        setIsDownloading(true)
 
         try {
-
-            await downloadResumeAsPDF();
-
+            await downloadResumeAsPDF()
+            toast.success("Resume PDF downloaded successfully")
         } catch (error) {
-
             console.error(
                 "Download error:",
                 error
-            );
+            )
 
             toast.error(
                 "Unable to generate PDF. Please try again."
-            );
-
+            )
         } finally {
-
-            setIsDownloading(false);
+            setIsDownloading(false)
         }
-    };
+    }
 
 
     /* ----------------------------------
@@ -612,15 +602,13 @@ const ResumeBuilder = () => {
     ---------------------------------- */
 
     const saveResume = async () => {
-
         if (!token || !resumeId) {
             throw new Error(
                 "Resume ID or authentication token is missing"
-            );
+            )
         }
 
         try {
-
             const updatedResumeData = {
                 ...resumeData,
 
@@ -628,7 +616,6 @@ const ResumeBuilder = () => {
                     ...(resumeData.personal_info || {})
                 },
 
-                // Ensure both new sections are saved as arrays
                 certifications: Array.isArray(resumeData.certifications)
                     ? resumeData.certifications
                     : [],
@@ -636,43 +623,43 @@ const ResumeBuilder = () => {
                 languages: Array.isArray(resumeData.languages)
                     ? resumeData.languages
                     : []
-            };
+            }
 
             // Upload image separately from JSON
-            const image = resumeData.personal_info?.image;
+            const image = resumeData.personal_info?.image
 
             const isImageFile =
                 typeof File !== "undefined" &&
-                image instanceof File;
+                image instanceof File
 
             if (isImageFile) {
-                delete updatedResumeData.personal_info.image;
+                delete updatedResumeData.personal_info.image
             }
 
-            const formData = new FormData();
+            const formData = new FormData()
 
             formData.append(
                 "resumeId",
                 resumeId
-            );
+            )
 
             formData.append(
                 "resumeData",
                 JSON.stringify(updatedResumeData)
-            );
+            )
 
             if (removeBackground) {
                 formData.append(
                     "removeBackground",
                     "yes"
-                );
+                )
             }
 
             if (isImageFile) {
                 formData.append(
                     "image",
                     image
-                );
+                )
             }
 
             const { data } = await api.put(
@@ -683,27 +670,24 @@ const ResumeBuilder = () => {
                         Authorization: token
                     }
                 }
-            );
+            )
 
             if (data.resume) {
-
                 setResumeData(
                     normalizeResumeData(data.resume)
-                );
+                )
             }
 
-            return data;
-
+            return data
         } catch (error) {
-
             console.error(
                 "Error saving resume:",
                 error
-            );
+            )
 
-            throw error;
+            throw error
         }
-    };
+    }
 
 
     /* ----------------------------------
@@ -711,13 +695,11 @@ const ResumeBuilder = () => {
     ---------------------------------- */
 
     const handleSaveResume = async () => {
+        if (isSaving) return
 
-        if (isSaving) return;
-
-        setIsSaving(true);
+        setIsSaving(true)
 
         try {
-
             await toast.promise(
                 saveResume(),
                 {
@@ -725,17 +707,13 @@ const ResumeBuilder = () => {
                     success: "Resume saved successfully!",
                     error: "Unable to save resume. Please try again."
                 }
-            );
-
+            )
         } catch (error) {
-
-            console.error("Save action failed:", error);
-
+            console.error("Save action failed:", error)
         } finally {
-
-            setIsSaving(false);
+            setIsSaving(false)
         }
-    };
+    }
 
 
     /* ----------------------------------
@@ -743,21 +721,19 @@ const ResumeBuilder = () => {
     ---------------------------------- */
 
     const goToPreviousSection = () => {
-
         setActiveSectionIndex(prev =>
             Math.max(prev - 1, 0)
-        );
-    };
+        )
+    }
 
     const goToNextSection = () => {
-
         setActiveSectionIndex(prev =>
             Math.min(
                 prev + 1,
                 sections.length - 1
             )
-        );
-    };
+        )
+    }
 
 
     /* ----------------------------------
@@ -765,28 +741,22 @@ const ResumeBuilder = () => {
     ---------------------------------- */
 
     return (
-
         <div>
 
             {/* Back to Dashboard */}
 
             <div className="max-w-7xl mx-auto px-4 py-6">
-
                 <Link
                     to="/app"
                     className="inline-flex gap-2 items-center text-slate-500 hover:text-slate-700 transition-all"
                 >
                     <ArrowLeftIcon className="size-4" />
-
                     Back to Dashboard
-
                 </Link>
-
             </div>
 
 
             <div className="max-w-7xl mx-auto px-4 pb-8">
-
                 <div className="grid lg:grid-cols-12 gap-8">
 
 
@@ -843,19 +813,15 @@ const ResumeBuilder = () => {
                                 <div className="flex items-center">
 
                                     {activeSectionIndex !== 0 && (
-
                                         <button
                                             type="button"
                                             onClick={goToPreviousSection}
                                             className="flex items-center gap-1 p-3 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-50 transition-all"
                                         >
                                             <ChevronLeft className="size-4" />
-
                                             Previous
-
                                         </button>
                                     )}
-
 
                                     <button
                                         type="button"
@@ -866,9 +832,7 @@ const ResumeBuilder = () => {
                                         className="flex items-center gap-1 p-3 rounded-lg text-sm font-medium text-gray-600 hover:bg-gray-50 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
                                     >
                                         Next
-
                                         <ChevronRight className="size-4" />
-
                                     </button>
 
                                 </div>
@@ -881,11 +845,10 @@ const ResumeBuilder = () => {
                             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-6">
 
                                 {sections.map((section, index) => {
-
-                                    const Icon = section.icon;
+                                    const Icon = section.icon
 
                                     const isActive =
-                                        activeSectionIndex === index;
+                                        activeSectionIndex === index
 
                                     return (
                                         <button
@@ -905,9 +868,8 @@ const ResumeBuilder = () => {
                                             <span className="truncate">
                                                 {section.name}
                                             </span>
-
                                         </button>
-                                    );
+                                    )
                                 })}
 
                             </div>
@@ -921,7 +883,6 @@ const ResumeBuilder = () => {
                                 {/* Personal Information */}
 
                                 {activeSection.id === "personal" && (
-
                                     <PersonalInfoForm
                                         data={resumeData.personal_info}
                                         onChange={(data) =>
@@ -933,14 +894,12 @@ const ResumeBuilder = () => {
                                         removeBackground={removeBackground}
                                         setRemoveBackground={setRemoveBackground}
                                     />
-
                                 )}
 
 
                                 {/* Professional Summary */}
 
                                 {activeSection.id === "summary" && (
-
                                     <ProfessionalSummaryForm
                                         data={resumeData.professional_summary}
                                         onChange={(data) =>
@@ -951,14 +910,12 @@ const ResumeBuilder = () => {
                                         }
                                         setResumeData={setResumeData}
                                     />
-
                                 )}
 
 
                                 {/* Work Experience */}
 
                                 {activeSection.id === "experience" && (
-
                                     <ExperienceForm
                                         data={resumeData.experience}
                                         onChange={(data) =>
@@ -968,14 +925,12 @@ const ResumeBuilder = () => {
                                             )
                                         }
                                     />
-
                                 )}
 
 
                                 {/* Education */}
 
                                 {activeSection.id === "education" && (
-
                                     <EducationForm
                                         data={resumeData.education}
                                         onChange={(data) =>
@@ -985,14 +940,12 @@ const ResumeBuilder = () => {
                                             )
                                         }
                                     />
-
                                 )}
 
 
                                 {/* Projects */}
 
                                 {activeSection.id === "projects" && (
-
                                     <ProjectForm
                                         data={resumeData.project}
                                         onChange={(data) =>
@@ -1002,14 +955,12 @@ const ResumeBuilder = () => {
                                             )
                                         }
                                     />
-
                                 )}
 
 
                                 {/* Skills */}
 
                                 {activeSection.id === "skills" && (
-
                                     <SkillsForm
                                         data={resumeData.skills}
                                         onChange={(data) =>
@@ -1019,14 +970,12 @@ const ResumeBuilder = () => {
                                             )
                                         }
                                     />
-
                                 )}
 
 
                                 {/* Certifications */}
 
                                 {activeSection.id === "certifications" && (
-
                                     <CertificationsForm
                                         data={resumeData.certifications}
                                         onChange={(data) =>
@@ -1036,14 +985,12 @@ const ResumeBuilder = () => {
                                             )
                                         }
                                     />
-
                                 )}
 
 
                                 {/* Languages */}
 
                                 {activeSection.id === "languages" && (
-
                                     <LanguagesForm
                                         data={resumeData.languages}
                                         onChange={(data) =>
@@ -1053,7 +1000,6 @@ const ResumeBuilder = () => {
                                             )
                                         }
                                     />
-
                                 )}
 
                             </div>
@@ -1074,7 +1020,6 @@ const ResumeBuilder = () => {
                             </button>
 
                         </div>
-
                     </div>
 
 
@@ -1090,21 +1035,22 @@ const ResumeBuilder = () => {
                             <div className="absolute bottom-3 left-0 right-0 flex items-center justify-end gap-2 z-10">
 
 
-                                {/* Share */}
+                                {/* Share Actual PDF */}
 
                                 {resumeData.public && (
-
                                     <button
                                         type="button"
                                         onClick={handleShare}
-                                        className="flex items-center p-2 px-4 gap-2 text-xs bg-gradient-to-br from-blue-100 to-blue-200 text-blue-600 rounded-lg ring-blue-300 hover:ring transition-colors"
+                                        disabled={isDownloading}
+                                        className="flex items-center p-2 px-4 gap-2 text-xs bg-gradient-to-br from-blue-100 to-blue-200 text-blue-600 rounded-lg ring-blue-300 hover:ring transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                                     >
                                         <Share2Icon className="size-4" />
 
-                                        Share
-
+                                        {isDownloading
+                                            ? "Preparing..."
+                                            : "Share PDF"
+                                        }
                                     </button>
-
                                 )}
 
 
@@ -1116,7 +1062,6 @@ const ResumeBuilder = () => {
                                     disabled={isChangingVisibility}
                                     className="flex items-center p-2 px-4 gap-2 text-xs bg-gradient-to-br from-purple-100 to-purple-200 text-purple-600 ring-purple-300 rounded-lg hover:ring transition-colors disabled:opacity-50"
                                 >
-
                                     {resumeData.public
                                         ? <EyeIcon className="size-4" />
                                         : <EyeOffIcon className="size-4" />
@@ -1128,7 +1073,6 @@ const ResumeBuilder = () => {
                                             ? "Public"
                                             : "Private"
                                     }
-
                                 </button>
 
 
@@ -1140,14 +1084,12 @@ const ResumeBuilder = () => {
                                     disabled={isDownloading}
                                     className="flex items-center gap-2 px-6 py-2 text-xs bg-gradient-to-br from-green-100 to-green-200 text-green-600 rounded-lg ring-green-300 hover:ring transition-colors disabled:opacity-50"
                                 >
-
                                     <DownloadIcon className="size-4" />
 
                                     {isDownloading
                                         ? "Preparing..."
                                         : "Download"
                                     }
-
                                 </button>
 
                             </div>
@@ -1166,11 +1108,9 @@ const ResumeBuilder = () => {
                     </div>
 
                 </div>
-
             </div>
-
         </div>
-    );
-};
+    )
+}
 
-export default ResumeBuilder;
+export default ResumeBuilder
