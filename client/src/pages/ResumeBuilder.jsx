@@ -1,11 +1,9 @@
-
 import { useState, useEffect } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { dummyResumeData } from '../assets/assets'
 
 import {
     downloadResumeAsPDF,
-    generateResumePDF
 } from '../utils/resumePdf'
 
 import {
@@ -334,7 +332,6 @@ const ResumeBuilder = () => {
     // PDF Download Settings
 
     const [showDownloadOptions, setShowDownloadOptions] = useState(false)
-    const [pdfLayout, setPdfLayout] = useState("multiple")
 
 
     /* ----------------------------------
@@ -528,90 +525,26 @@ const ResumeBuilder = () => {
 
 
     /* ----------------------------------
-       Share Actual PDF File
+       Share / Print Resume
     ---------------------------------- */
 
     const handleShare = async () => {
-
         if (isDownloading) return
 
         setIsDownloading(true)
 
         try {
+            await downloadResumeAsPDF()
 
-            // Generate actual PDF using multiple-page layout
-
-            const pdfBlob = await generateResumePDF({
-                layout: "multiple"
-            })
-
-            const file = new File(
-                [pdfBlob],
-                "My_Resume.pdf",
-                {
-                    type: "application/pdf"
-                }
+            toast.success(
+                "Print dialog opened. Choose Save as PDF, then share the saved file."
             )
-
-            // Check browser support for file sharing
-
-            const canShareFile =
-                navigator.share &&
-                navigator.canShare &&
-                navigator.canShare({
-                    files: [file]
-                })
-
-            if (canShareFile) {
-
-                await navigator.share({
-                    files: [file],
-                    title: "My Resume",
-                    text: "Please find my resume attached."
-                })
-
-                toast.success("Resume shared successfully")
-
-            } else {
-
-                // Fallback: Download PDF for manual attachment
-
-                const fileUrl = URL.createObjectURL(pdfBlob)
-
-                const link = document.createElement("a")
-
-                link.href = fileUrl
-                link.download = "My_Resume.pdf"
-
-                document.body.appendChild(link)
-                link.click()
-                link.remove()
-
-                setTimeout(() => {
-                    URL.revokeObjectURL(fileUrl)
-                }, 1000)
-
-                toast.success(
-                    "PDF downloaded. Attach it manually in WhatsApp."
-                )
-            }
-
         } catch (error) {
+            console.error("Resume print/share error:", error)
 
-            if (error.name !== "AbortError") {
-
-                console.error(
-                    "PDF share error:",
-                    error
-                )
-
-                toast.error("Unable to share resume PDF")
-            }
-
+            toast.error("Unable to open the PDF print dialog")
         } finally {
-
             setIsDownloading(false)
-
         }
     }
 
@@ -621,36 +554,26 @@ const ResumeBuilder = () => {
     ---------------------------------- */
 
     const downloadResume = async () => {
-
         if (isDownloading) return
 
         setIsDownloading(true)
 
         try {
-
-            await downloadResumeAsPDF({
-                layout: pdfLayout
-            })
-
-            toast.success("Resume PDF downloaded successfully")
+            await downloadResumeAsPDF()
 
             setShowDownloadOptions(false)
 
-        } catch (error) {
-
-            console.error(
-                "Download error:",
-                error
+            toast.success(
+                "Print dialog opened. Choose Save as PDF to download your resume."
             )
+        } catch (error) {
+            console.error("Download error:", error)
 
             toast.error(
-                "Unable to generate PDF. Please try again."
+                "Unable to open the PDF print dialog. Please try again."
             )
-
         } finally {
-
             setIsDownloading(false)
-
         }
     }
 
@@ -1145,7 +1068,7 @@ const ResumeBuilder = () => {
                             <div className="absolute bottom-3 left-0 right-0 flex items-center justify-end gap-2 z-10">
 
 
-                                {/* Share Actual PDF */}
+                                {/* Print / Save PDF */}
 
                                 {resumeData.public && (
 
@@ -1160,7 +1083,7 @@ const ResumeBuilder = () => {
 
                                         {isDownloading
                                             ? "Preparing..."
-                                            : "Share PDF"
+                                            : "Print / Save PDF"
                                         }
 
                                     </button>
@@ -1252,81 +1175,11 @@ const ResumeBuilder = () => {
                                     </div>
 
 
-                                    <p className="mb-5 text-sm text-gray-500">
-                                        Select your preferred PDF layout.
+                                    <p className="mb-5 text-sm text-gray-600">
+                                        Your resume will be prepared in a clean, ATS-friendly,
+                                        single-column A4 layout. Longer resumes continue onto
+                                        additional pages to keep the text readable.
                                     </p>
-
-
-                                    {/* Multiple Pages Option */}
-
-                                    <label
-                                        className={`mb-3 flex cursor-pointer items-start gap-3 rounded-lg border p-4 ${
-                                            pdfLayout === "multiple"
-                                                ? "border-green-500 bg-green-50"
-                                                : "border-gray-200"
-                                        }`}
-                                    >
-
-                                        <input
-                                            type="radio"
-                                            name="pdfLayout"
-                                            value="multiple"
-                                            checked={pdfLayout === "multiple"}
-                                            onChange={() => setPdfLayout("multiple")}
-                                            className="mt-1 accent-green-600"
-                                        />
-
-                                        <div>
-
-                                            <p className="font-semibold text-gray-800">
-                                                Multiple Pages
-
-                                                <span className="ml-2 text-xs text-green-600">
-                                                    Recommended
-                                                </span>
-                                            </p>
-
-                                            <p className="mt-1 text-sm text-gray-500">
-                                                Preserve the original resume size, font, icons and spacing. Continue onto additional A4 pages when required.
-                                            </p>
-
-                                        </div>
-
-                                    </label>
-
-
-                                    {/* Single Page Option */}
-
-                                    <label
-                                        className={`flex cursor-pointer items-start gap-3 rounded-lg border p-4 ${
-                                            pdfLayout === "single"
-                                                ? "border-blue-500 bg-blue-50"
-                                                : "border-gray-200"
-                                        }`}
-                                    >
-
-                                        <input
-                                            type="radio"
-                                            name="pdfLayout"
-                                            value="single"
-                                            checked={pdfLayout === "single"}
-                                            onChange={() => setPdfLayout("single")}
-                                            className="mt-1 accent-blue-600"
-                                        />
-
-                                        <div>
-
-                                            <p className="font-semibold text-gray-800">
-                                                Fit on One Page
-                                            </p>
-
-                                            <p className="mt-1 text-sm text-gray-500">
-                                                Fit the entire resume onto one A4 page. Text may become smaller.
-                                            </p>
-
-                                        </div>
-
-                                    </label>
 
 
                                     {/* Modal Footer */}
@@ -1349,8 +1202,8 @@ const ResumeBuilder = () => {
                                             className="rounded-lg bg-green-600 px-5 py-2 text-sm font-medium text-white hover:bg-green-700 disabled:opacity-50"
                                         >
                                             {isDownloading
-                                                ? "Generating PDF..."
-                                                : "Download PDF"
+                                                ? "Opening print dialog..."
+                                                : "Continue to Save as PDF"
                                             }
                                         </button>
 
