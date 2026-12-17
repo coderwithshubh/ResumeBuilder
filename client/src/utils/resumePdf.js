@@ -1,4 +1,8 @@
 
+const A4_WIDTH_PX = 794;
+const A4_HEIGHT_PX = 1123;
+const PAGE_SAFETY_PX = 18;
+
 const waitForLayout = () => new Promise(resolve => {
     requestAnimationFrame(() => requestAnimationFrame(resolve));
 });
@@ -18,47 +22,44 @@ const waitForImages = async (root) => {
             try {
                 await image.decode();
             } catch {
-                // A broken optional image should not block PDF printing.
+                // A failed optional image should not prevent PDF export.
             }
         }
     }));
 };
 
+/**
+ * Opens the browser's Save as PDF dialog for the selected resume template.
+ * Fits the complete preview onto one A4 page without changing its layout ratio.
+ * Existing template anchors are retained, so GitHub, LinkedIn and Portfolio
+ * links remain clickable in browsers that preserve hyperlinks when printing.
+ */
 export const downloadResumeAsPDF = async () => {
     const resume = document.getElementById("resume-preview");
 
     if (!resume) {
-        throw new Error(
-            "Resume preview not found. Please open the resume preview and try again."
-        );
+        throw new Error("Resume preview not found. Please open the preview and try again.");
     }
 
     if (document.body.classList.contains("resume-printing")) {
-        throw new Error("Resume PDF export is already in progress.");
+        throw new Error("PDF export is already in progress.");
     }
 
-    const changedClasses = [];
+    const originalStyle = resume.getAttribute("style");
     let restored = false;
 
-    const addClass = (element, className) => {
-        if (!element.classList.contains(className)) {
-            element.classList.add(className);
-            changedClasses.push({ element, className });
-        }
-    };
-
-    const restorePrintLayout = () => {
+    const restore = () => {
         if (restored) return;
         restored = true;
 
-        changedClasses.reverse().forEach(({ element, className }) => {
-            element.classList.remove(className);
-        });
-
-        changedClasses.length = 0;
+        if (originalStyle === null) {
+            resume.removeAttribute("style");
+        } else {
+            resume.setAttribute("style", originalStyle);
+        }
 
         document.body.classList.remove("resume-printing");
-        window.removeEventListener("afterprint", restorePrintLayout);
+        window.removeEventListener("afterprint", restore);
     };
 
     try {
@@ -69,41 +70,50 @@ export const downloadResumeAsPDF = async () => {
         await waitForImages(resume);
         await waitForLayout();
 
-        let current = resume;
+        // Preserve the actual responsive width used by the on-screen preview.
+        const previewWidth = resume.getBoundingClientRect().width;
 
-        while (current && current !== document.body) {
-            const parent = current.parentElement;
-            if (!parent) break;
-
-            Array.from(parent.children).forEach(child => {
-                if (child !== current) {
-                    addClass(child, "resume-print-hidden");
-                }
-            });
-
-            if (parent !== document.body) {
-                addClass(parent, "resume-print-ancestor");
-            }
-
-            current = parent;
+        if (!previewWidth) {
+            throw new Error("Unable to measure the resume preview.");
         }
 
-        document.body.classList.add("resume-printing");
+        resume.style.setProperty("width", `${previewWidth}px`, "important");
+        resume.style.setProperty("max-width", "none", "important");
+        resume.style.setProperty("height", "auto", "important");
+        resume.style.setProperty("max-height", "none", "important");
+        resume.style.setProperty("overflow", "visible", "important");
+        resume.style.setProperty("margin", "0", "important");
+        resume.style.setProperty("zoom", "1", "important");
+        resume.style.setProperty("transform", "none", "important");
+
         await waitForLayout();
 
-        window.addEventListener(
-            "afterprint",
-            restorePrintLayout,
-            { once: true }
+        const contentHeight = Math.max(
+            resume.scrollHeight,
+            resume.getBoundingClientRect().height
         );
 
+        if (!contentHeight) {
+            throw new Error("Unable to measure the resume content.");
+        }
+
+        // Fit both dimensions proportionally; never distort the template.
+        const widthScale = A4_WIDTH_PX / previewWidth;
+        const heightScale = (A4_HEIGHT_PX - PAGE_SAFETY_PX) / contentHeight;
+        const scale = Math.min(widthScale, heightScale);
+
+        resume.style.setProperty("zoom", String(scale), "important");
+        resume.style.setProperty("transform-origin", "top left", "important");
+
+        await waitForLayout();
+
+        document.body.classList.add("resume-printing");
+        window.addEventListener("afterprint", restore, { once: true });
+
         window.print();
-
-        restorePrintLayout();
-
+        restore();
     } catch (error) {
-        restorePrintLayout();
-
+        restore();
         console.error("Resume PDF export error:", error);
         throw error;
     }

@@ -59,11 +59,11 @@ const ResumePreview = ({
                     html,
                     body {
                         width: 210mm !important;
-                        min-width: 0 !important;
+                        height: 297mm !important;
                         margin: 0 !important;
                         padding: 0 !important;
                         background: #ffffff !important;
-                        overflow: visible !important;
+                        overflow: hidden !important;
                     }
 
                     body {
@@ -75,14 +75,6 @@ const ResumePreview = ({
                         visibility: hidden !important;
                     }
 
-                    body.resume-printing .resume-print-hidden {
-                        display: none !important;
-                    }
-
-                    body.resume-printing .resume-print-ancestor {
-                        display: contents !important;
-                    }
-
                     body.resume-printing #resume-preview,
                     body.resume-printing #resume-preview * {
                         visibility: visible !important;
@@ -91,12 +83,12 @@ const ResumePreview = ({
                     }
 
                     body.resume-printing #resume-preview {
-                        display: block !important;
-                        position: static !important;
-                        width: 210mm !important;
-                        max-width: none !important;
+                        position: absolute !important;
+                        top: 0 !important;
+                        left: 0 !important;
                         height: auto !important;
                         min-height: 0 !important;
+                        max-height: none !important;
                         margin: 0 !important;
                         padding: 0 !important;
                         border: 0 !important;
@@ -105,31 +97,19 @@ const ResumePreview = ({
                         background: #ffffff !important;
                         overflow: visible !important;
                         transform: none !important;
-                        zoom: 1 !important;
+                        transform-origin: top left !important;
                         box-sizing: border-box !important;
                     }
 
-                    body.resume-printing #resume-preview > * {
-                        width: 100% !important;
-                        max-width: none !important;
-                        height: auto !important;
-                        min-height: 0 !important;
-                        margin-left: auto !important;
-                        margin-right: auto !important;
-                        overflow: visible !important;
-                        box-sizing: border-box !important;
+                    body.resume-printing #resume-preview a[href] {
+                        pointer-events: auto !important;
+                        color: inherit !important;
+                        text-decoration: none !important;
                     }
 
                     body.resume-printing #resume-preview img {
                         max-width: 100% !important;
-                        break-inside: avoid;
-                        page-break-inside: avoid;
-                    }
-
-                    body.resume-printing #resume-preview a[href] {
-                        color: inherit !important;
-                        text-decoration: none !important;
-                        cursor: pointer !important;
+                        height: auto;
                     }
 
                     body.resume-printing #resume-preview h1,
@@ -140,20 +120,10 @@ const ResumePreview = ({
                         page-break-after: avoid;
                     }
 
-                    body.resume-printing #resume-preview article,
-                    body.resume-printing #resume-preview li {
-                        break-inside: avoid-page;
-                        page-break-inside: avoid;
-                    }
-
-                    body.resume-printing #resume-preview section {
-                        break-inside: auto;
-                        page-break-inside: auto;
-                    }
-
-                    body.resume-printing #resume-preview p {
-                        orphans: 2;
-                        widows: 2;
+                    body.resume-printing #resume-preview,
+                    body.resume-printing #resume-preview * {
+                        -webkit-print-color-adjust: exact !important;
+                        print-color-adjust: exact !important;
                     }
                 }
             `}</style>
