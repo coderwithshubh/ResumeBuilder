@@ -8,33 +8,6 @@ import {
 
 import { FaGithub, FaLinkedin } from "react-icons/fa";
 
-// Formats academic results and supports old GPA-only resumes.
-const getEducationResultText = (education = {}) => {
-    const labels = {
-        percentage: "Percentage",
-        cgpa: "CGPA",
-        sgpa: "SGPA",
-        gpa: "GPA",
-        grade: "Grade",
-        marks: "Marks"
-    };
-
-    const resultType = education.resultType;
-    const result = education.result ?? "";
-
-    if (resultType === "none") return "";
-
-    if (resultType && labels[resultType] && String(result).trim()) {
-        const suffix = resultType === "percentage" ? "%" : "";
-        return `${labels[resultType]}: ${result}${suffix}`;
-    }
-
-    // Backward compatibility for old resumes.
-    if (education.gpa) return `GPA: ${education.gpa}`;
-
-    return "";
-};
-
 /* ----------------------------------
    Helper Functions
 ---------------------------------- */
@@ -103,20 +76,76 @@ const getSkillCategory = (skill) => {
     return "";
 };
 
+/* Normalize profile URLs */
 const getProfileLink = (value) => {
-    if (typeof value !== "string" || !value.trim()) return "";
+    if (typeof value !== "string" || !value.trim()) {
+        return "";
+    }
 
     const url = value.trim();
 
-    return /^https?:\/\//i.test(url)
+    const normalizedUrl = /^https?:\/\//i.test(url)
         ? url
         : `https://${url}`;
+
+    try {
+        const parsedUrl = new URL(normalizedUrl);
+
+        if (!["http:", "https:"].includes(parsedUrl.protocol)) {
+            return "";
+        }
+
+        return parsedUrl.href;
+    } catch {
+        return "";
+    }
 };
 
 const getProfileLabel = (value) => {
     if (typeof value !== "string") return "";
 
-    return value.trim().replace(/^https?:\/\//i, "");
+    return value
+        .trim()
+        .replace(/^https?:\/\//i, "")
+        .replace(/\/$/, "");
+};
+
+/* ----------------------------------
+   Profile Link Component
+---------------------------------- */
+
+const ProfileLink = ({
+    value,
+    type,
+    children,
+    border = false
+}) => {
+    const href = getProfileLink(value);
+
+    if (!href) return null;
+
+    return (
+        <a
+            href={href}
+            data-pdf-link={type}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`${type} profile`}
+            className={`flex items-center gap-1.5 px-2 py-1 break-all hover:underline ${
+                border ? "border-r border-gray-300" : ""
+            }`}
+            style={{
+                color: "inherit",
+                textDecoration: "none"
+            }}
+        >
+            {children}
+
+            <span>
+                {getProfileLabel(value)}
+            </span>
+        </a>
+    );
 };
 
 /* ----------------------------------
@@ -127,8 +156,8 @@ const SectionHeading = ({ children, accentColor }) => (
     <h2
         className="text-[13px] font-bold uppercase tracking-[1px] pb-1 mb-2 border-b"
         style={{
-            color: accentColor || "#1F3A5F",
-            borderColor: accentColor || "#1F3A5F"
+            color: accentColor || "#20AD9F",
+            borderColor: accentColor || "#20AD9F"
         }}
     >
         {children}
@@ -141,11 +170,13 @@ const SectionHeading = ({ children, accentColor }) => (
 
 const ProfessionalATSTemplate = ({
     data = {},
-    accentColor = "#1F3A5F"
+    accentColor = "#20AD9F"
 }) => {
     const personal = data.personal_info || {};
 
-    const githubUrl = personal.github || personal.website || "";
+    // Only the GitHub field is used for GitHub.
+    // Do not use personal.website as a GitHub fallback.
+    const githubUrl = personal.github || "";
 
     const skills = Array.isArray(data.skills)
         ? data.skills
@@ -185,7 +216,7 @@ const ProfessionalATSTemplate = ({
 
     return (
         <main
-            className="professional-ats mx-auto w-full max-w-4xl bg-white px-9 py-7 text-[12px] leading-[1.4] text-gray-900"
+            className="professional-ats mx-auto w-full max-w-4xl bg-white px-8 py-7 text-[12px] leading-[1.4] text-gray-900"
             style={{
                 fontFamily: "Arial, Helvetica, sans-serif"
             }}
@@ -196,7 +227,9 @@ const ProfessionalATSTemplate = ({
 
                 <h1
                     className="text-[25px] font-bold tracking-wide"
-                    style={{ color: accentColor || "#1F3A5F" }}
+                    style={{
+                        color: accentColor || "#20AD9F"
+                    }}
                 >
                     {personal.full_name || "Your Name"}
                 </h1>
@@ -210,6 +243,7 @@ const ProfessionalATSTemplate = ({
                 {/* CONTACT INFORMATION */}
                 <div className="mt-3 flex flex-wrap items-center justify-center text-[11px] text-gray-700">
 
+                    {/* Location: NOT clickable */}
                     {personal.location && (
                         <div className="flex items-center gap-1.5 px-2 py-1 border-r border-gray-300">
                             <MapPin
@@ -221,6 +255,7 @@ const ProfessionalATSTemplate = ({
                         </div>
                     )}
 
+                    {/* Phone: NOT clickable */}
                     {personal.phone && (
                         <div className="flex items-center gap-1.5 px-2 py-1 border-r border-gray-300">
                             <Phone
@@ -232,6 +267,7 @@ const ProfessionalATSTemplate = ({
                         </div>
                     )}
 
+                    {/* Email: NOT clickable */}
                     {personal.email && (
                         <div className="flex items-center gap-1.5 px-2 py-1 border-r border-gray-300">
                             <Mail
@@ -243,65 +279,51 @@ const ProfessionalATSTemplate = ({
                         </div>
                     )}
 
+                    {/* LinkedIn: CLICKABLE */}
                     {personal.linkedin && (
-                        <a
-                            href={getProfileLink(personal.linkedin)}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="flex items-center gap-1.5 px-2 py-1 border-r border-gray-300 hover:underline break-all"
+                        <ProfileLink
+                            value={personal.linkedin}
+                            type="linkedin"
+                            accentColor={accentColor}
+                            border={Boolean(githubUrl || personal.portfolio)}
                         >
                             <FaLinkedin
                                 size={12}
                                 className="shrink-0"
                                 style={{ color: accentColor }}
                             />
-
-                            <span>
-                                {getProfileLabel(personal.linkedin)}
-                            </span>
-                        </a>
+                        </ProfileLink>
                     )}
 
+                    {/* GitHub: CLICKABLE */}
                     {githubUrl && (
-                        <a
-                            href={getProfileLink(githubUrl)}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className={`flex items-center gap-1.5 px-2 py-1 hover:underline break-all ${
-                                personal.portfolio
-                                    ? "border-r border-gray-300"
-                                    : ""
-                            }`}
+                        <ProfileLink
+                            value={githubUrl}
+                            type="github"
+                            accentColor={accentColor}
+                            border={Boolean(personal.portfolio)}
                         >
                             <FaGithub
                                 size={12}
                                 className="shrink-0"
                                 style={{ color: accentColor }}
                             />
-
-                            <span>
-                                {getProfileLabel(githubUrl)}
-                            </span>
-                        </a>
+                        </ProfileLink>
                     )}
 
+                    {/* Portfolio: CLICKABLE */}
                     {personal.portfolio && (
-                        <a
-                            href={getProfileLink(personal.portfolio)}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="flex items-center gap-1.5 px-2 py-1 hover:underline break-all"
+                        <ProfileLink
+                            value={personal.portfolio}
+                            type="portfolio"
+                            accentColor={accentColor}
                         >
                             <Globe
                                 size={12}
                                 className="shrink-0"
                                 style={{ color: accentColor }}
                             />
-
-                            <span>
-                                {getProfileLabel(personal.portfolio)}
-                            </span>
-                        </a>
+                        </ProfileLink>
                     )}
 
                 </div>
@@ -449,9 +471,9 @@ const ProfessionalATSTemplate = ({
 
                                         <p>{item.institution}</p>
 
-                                        {getEducationResultText(item) && (
+                                        {item.gpa && (
                                             <p>
-                                                {getEducationResultText(item)}
+                                                GPA: {item.gpa}
                                             </p>
                                         )}
                                     </div>
@@ -492,10 +514,7 @@ const ProfessionalATSTemplate = ({
 
                             return (
                                 <p key={item?._id || index}>
-                                    <span
-                                        className="font-normal"
-                                        style={{ fontWeight: 400 }}
-                                    >
+                                    <span className="font-normal">
                                         {name}
                                     </span>
 
