@@ -28,6 +28,50 @@ const formatDate = (dateValue) => {
     return dateValue;
 };
 
+/* ----------------------------------
+   Education Result Helper
+---------------------------------- */
+
+const getEducationResult = (item) => {
+    const resultType =
+        item?.resultType || (item?.gpa ? "gpa" : "");
+
+    const result = item?.result ?? item?.gpa ?? "";
+
+    if (
+        result === "" ||
+        result === null ||
+        result === undefined ||
+        !resultType ||
+        resultType === "none"
+    ) {
+        return "";
+    }
+
+    const labels = {
+        percentage: "Percentage",
+        cgpa: "CGPA",
+        sgpa: "SGPA",
+        gpa: "GPA",
+        grade: "Grade",
+        marks: "Marks"
+    };
+
+    const label = labels[resultType] || "Result";
+
+    const value =
+        resultType === "percentage" &&
+        !String(result).includes("%")
+            ? `${result}%`
+            : result;
+
+    return `${label}: ${value}`;
+};
+
+/* ----------------------------------
+   Project Technologies
+---------------------------------- */
+
 const getProjectTechnologies = (project) => {
     const technologies =
         project?.technologies ||
@@ -38,6 +82,10 @@ const getProjectTechnologies = (project) => {
         ? technologies.join(", ")
         : technologies || "";
 };
+
+/* ----------------------------------
+   Skills Helpers
+---------------------------------- */
 
 const getSkillText = (skill) => {
     if (typeof skill === "string") {
@@ -465,7 +513,7 @@ const ProfessionalATSTemplate = ({
                             <article key={item._id || index}>
                                 <div className="flex justify-between items-start gap-3">
 
-                                    <div>
+                                    <div className="min-w-0">
                                         <h3 className="font-bold">
                                             {item.degree}
                                             {item.field && ` in ${item.field}`}
@@ -473,8 +521,11 @@ const ProfessionalATSTemplate = ({
 
                                         <p>{item.institution}</p>
 
-                                        {item.gpa && (
-                                            <p>GPA: {item.gpa}</p>
+                                        {/* CGPA / SGPA / Percentage / GPA / Grade / Marks */}
+                                        {getEducationResult(item) && (
+                                            <p className="text-gray-700">
+                                                {getEducationResult(item)}
+                                            </p>
                                         )}
                                     </div>
 
