@@ -44,7 +44,8 @@ const MinimalImageTemplate = ({ data = {}, accentColor }) => {
             : `https://${url}`;
     };
 
-    const github = personal.github || personal.website || "";
+    // Keep GitHub and Portfolio as separate fields.
+    const github = personal.github || "";
     const portfolio = personal.portfolio || "";
 
     // Support old string-based and new category-based skills.
@@ -127,7 +128,10 @@ const MinimalImageTemplate = ({ data = {}, accentColor }) => {
 
                 {/* Name and Profession */}
                 <div className="col-span-9 flex flex-col justify-center px-5 py-5">
-                    <h1 className="text-3xl font-bold text-zinc-700 tracking-wide break-words">
+                    <h1
+                        className="text-3xl font-bold tracking-wide break-words"
+                        style={{ color: accentColor }}
+                    >
                         {personal.full_name || "Your Name"}
                     </h1>
 
@@ -149,6 +153,7 @@ const MinimalImageTemplate = ({ data = {}, accentColor }) => {
                         </h2>
 
                         <div className="space-y-2 text-xs">
+
                             {personal.phone && (
                                 <div className="flex items-start gap-2">
                                     <Phone size={14} className="shrink-0 mt-0.5" />
@@ -180,6 +185,7 @@ const MinimalImageTemplate = ({ data = {}, accentColor }) => {
                                 <div className="flex items-start gap-2 min-w-0">
                                     <FaLinkedin size={14} className="shrink-0 mt-0.5" />
                                     <a
+                                        data-pdf-link="linkedin"
                                         href={getUrl(personal.linkedin)}
                                         target="_blank"
                                         rel="noopener noreferrer"
@@ -194,6 +200,7 @@ const MinimalImageTemplate = ({ data = {}, accentColor }) => {
                                 <div className="flex items-start gap-2 min-w-0">
                                     <FaGithub size={14} className="shrink-0 mt-0.5" />
                                     <a
+                                        data-pdf-link="github"
                                         href={getUrl(github)}
                                         target="_blank"
                                         rel="noopener noreferrer"
@@ -208,6 +215,7 @@ const MinimalImageTemplate = ({ data = {}, accentColor }) => {
                                 <div className="flex items-start gap-2 min-w-0">
                                     <Globe size={14} className="shrink-0 mt-0.5" />
                                     <a
+                                        data-pdf-link="portfolio"
                                         href={getUrl(portfolio)}
                                         target="_blank"
                                         rel="noopener noreferrer"

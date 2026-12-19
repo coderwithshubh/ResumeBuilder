@@ -2,6 +2,19 @@
 import { Mail, Phone, MapPin, Globe } from "lucide-react";
 import { FaLinkedin, FaGithub } from "react-icons/fa";
 
+// Section heading with horizontal line below each heading
+const SectionHeading = ({ children, accentColor }) => (
+    <h2
+        className="text-xl font-semibold mb-4 pb-2 border-b"
+        style={{
+            color: accentColor,
+            borderColor: accentColor
+        }}
+    >
+        {children}
+    </h2>
+);
+
 const getEducationResult = (edu) => {
     const type = edu?.resultType || (edu?.gpa ? "gpa" : "");
     const value = edu?.result || edu?.gpa || "";
@@ -21,19 +34,6 @@ const getEducationResult = (edu) => {
 
     return `${labels[type] || "Result"}: ${value}${suffix}`;
 };
-
-// Section heading with horizontal line below each heading
-const SectionHeading = ({ children, accentColor }) => (
-    <h2
-        className="text-xl font-semibold mb-4 pb-2 border-b"
-        style={{
-            color: accentColor,
-            borderColor: accentColor
-        }}
-    >
-        {children}
-    </h2>
-);
 
 const ClassicTemplate = ({ data = {}, accentColor }) => {
     const personal = data?.personal_info || {};
@@ -126,7 +126,11 @@ const ClassicTemplate = ({ data = {}, accentColor }) => {
                     </p>
                 )}
 
-                <div className="flex flex-wrap justify-center gap-4 text-sm text-gray-600">
+                {/* Contact Details and Profile Links */}
+                <div
+                    className="flex flex-wrap justify-center gap-4 text-sm"
+                    style={{ color: accentColor }}
+                >
                     {personal.email && (
                         <div className="flex items-center gap-1">
                             <Mail className="size-4" />
@@ -150,6 +154,7 @@ const ClassicTemplate = ({ data = {}, accentColor }) => {
 
                     {personal.linkedin && (
                         <a
+                            data-pdf-link="linkedin"
                             href={getUrl(personal.linkedin)}
                             target="_blank"
                             rel="noopener noreferrer"
@@ -165,6 +170,7 @@ const ClassicTemplate = ({ data = {}, accentColor }) => {
 
                     {github && (
                         <a
+                            data-pdf-link="github"
                             href={getUrl(github)}
                             target="_blank"
                             rel="noopener noreferrer"
@@ -180,6 +186,7 @@ const ClassicTemplate = ({ data = {}, accentColor }) => {
 
                     {portfolio && (
                         <a
+                            data-pdf-link="portfolio"
                             href={getUrl(portfolio)}
                             target="_blank"
                             rel="noopener noreferrer"
@@ -398,7 +405,6 @@ const ClassicTemplate = ({ data = {}, accentColor }) => {
                     </p>
                 </section>
             )}
-
         </div>
     );
 };

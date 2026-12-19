@@ -60,7 +60,6 @@ const ResumePreview = ({
                 }
 
                 @media print {
-
                     html,
                     body {
                         width: 210mm !important;
@@ -77,87 +76,57 @@ const ResumePreview = ({
                         print-color-adjust: exact !important;
                     }
 
-                    /* Hide the complete application */
+                    /* Hide the editor and every element outside the resume. */
                     body.resume-printing * {
                         visibility: hidden !important;
                     }
 
-                    /* Show only the resume */
                     body.resume-printing #resume-preview,
                     body.resume-printing #resume-preview * {
                         visibility: visible !important;
-                        -webkit-print-color-adjust: exact !important;
-                        print-color-adjust: exact !important;
                     }
 
-                    /* A4 resume positioning */
+                    /* A4 width is 794px at the browser's 96dpi print scale. */
                     body.resume-printing #resume-preview {
                         display: block !important;
-
                         position: absolute !important;
-
-                        top: 0 !important;
-                        left: 50% !important;
-
-                        width: 210mm !important;
+                        top: 18px !important;
+                        left: 0 !important;
+                        width: 794px !important;
                         max-width: none !important;
                         min-width: 0 !important;
-
                         height: auto !important;
                         min-height: 0 !important;
                         max-height: none !important;
-
                         margin: 0 !important;
                         padding: 0 !important;
-
-                        border: none !important;
+                        border: 0 !important;
                         border-radius: 0 !important;
-
-                        background: #ffffff !important;
                         box-shadow: none !important;
-
+                        background: #ffffff !important;
                         overflow: visible !important;
-
-                        zoom: 1 !important;
-
-                        /*
-                         * Keep the resume centered.
-                         * Dynamic scale is calculated in resumePdf.js.
-                         */
-                        transform:
-                            translateX(-50%)
-                            scale(var(--resume-print-scale, 1)) !important;
-
-                        transform-origin: top center !important;
-
+                        transform: none !important;
+                        transform-origin: top left !important;
                         box-sizing: border-box !important;
-                    }
-
-                    /* Preserve existing template hyperlinks */
-                    body.resume-printing #resume-preview a[href] {
-                        visibility: visible !important;
-
-                        color: inherit !important;
-                        text-decoration: underline !important;
-
-                        pointer-events: auto !important;
-
                         -webkit-print-color-adjust: exact !important;
                         print-color-adjust: exact !important;
                     }
 
-                    /* Preserve profile images */
+                    /* Keep only the three approved profile hyperlinks. */
+                    body.resume-printing #resume-preview a[data-pdf-link="github"],
+                    body.resume-printing #resume-preview a[data-pdf-link="linkedin"],
+                    body.resume-printing #resume-preview a[data-pdf-link="portfolio"] {
+                        color: inherit !important;
+                        text-decoration: underline !important;
+                        pointer-events: auto !important;
+                    }
+
                     body.resume-printing #resume-preview img {
                         max-width: 100% !important;
                         height: auto !important;
-
                         object-fit: cover;
-
-                        print-color-adjust: exact !important;
-                        -webkit-print-color-adjust: exact !important;
                     }
 
-                    /* Keep headings with their following content */
                     body.resume-printing #resume-preview h1,
                     body.resume-printing #resume-preview h2,
                     body.resume-printing #resume-preview h3,
@@ -166,14 +135,6 @@ const ResumePreview = ({
                         page-break-after: avoid !important;
                     }
 
-                    /* Avoid unnecessary splitting of small sections */
-                    body.resume-printing #resume-preview article,
-                    body.resume-printing #resume-preview li {
-                        break-inside: avoid-page;
-                        page-break-inside: avoid;
-                    }
-
-                    /* Preserve colors and backgrounds */
                     body.resume-printing #resume-preview,
                     body.resume-printing #resume-preview * {
                         -webkit-print-color-adjust: exact !important;

@@ -76,17 +76,20 @@ const getSkillCategory = (skill) => {
     return "";
 };
 
-/* Normalize profile URLs */
+/* ----------------------------------
+   URL Helper
+---------------------------------- */
+
 const getProfileLink = (value) => {
     if (typeof value !== "string" || !value.trim()) {
         return "";
     }
 
-    const url = value.trim();
+    const rawUrl = value.trim();
 
-    const normalizedUrl = /^https?:\/\//i.test(url)
-        ? url
-        : `https://${url}`;
+    const normalizedUrl = /^https?:\/\//i.test(rawUrl)
+        ? rawUrl
+        : `https://${rawUrl}`;
 
     try {
         const parsedUrl = new URL(normalizedUrl);
@@ -111,7 +114,7 @@ const getProfileLabel = (value) => {
 };
 
 /* ----------------------------------
-   Profile Link Component
+   Clickable Profile Link
 ---------------------------------- */
 
 const ProfileLink = ({
@@ -174,8 +177,8 @@ const ProfessionalATSTemplate = ({
 }) => {
     const personal = data.personal_info || {};
 
-    // Only the GitHub field is used for GitHub.
-    // Do not use personal.website as a GitHub fallback.
+    // Only use the actual GitHub field.
+    // Never use the general website as a GitHub fallback.
     const githubUrl = personal.github || "";
 
     const skills = Array.isArray(data.skills)
@@ -221,7 +224,6 @@ const ProfessionalATSTemplate = ({
                 fontFamily: "Arial, Helvetica, sans-serif"
             }}
         >
-
             {/* HEADER */}
             <header className="text-center mb-5">
 
@@ -243,7 +245,7 @@ const ProfessionalATSTemplate = ({
                 {/* CONTACT INFORMATION */}
                 <div className="mt-3 flex flex-wrap items-center justify-center text-[11px] text-gray-700">
 
-                    {/* Location: NOT clickable */}
+                    {/* Location - NOT CLICKABLE */}
                     {personal.location && (
                         <div className="flex items-center gap-1.5 px-2 py-1 border-r border-gray-300">
                             <MapPin
@@ -255,7 +257,7 @@ const ProfessionalATSTemplate = ({
                         </div>
                     )}
 
-                    {/* Phone: NOT clickable */}
+                    {/* Phone - NOT CLICKABLE */}
                     {personal.phone && (
                         <div className="flex items-center gap-1.5 px-2 py-1 border-r border-gray-300">
                             <Phone
@@ -267,7 +269,7 @@ const ProfessionalATSTemplate = ({
                         </div>
                     )}
 
-                    {/* Email: NOT clickable */}
+                    {/* Email - NOT CLICKABLE */}
                     {personal.email && (
                         <div className="flex items-center gap-1.5 px-2 py-1 border-r border-gray-300">
                             <Mail
@@ -279,12 +281,11 @@ const ProfessionalATSTemplate = ({
                         </div>
                     )}
 
-                    {/* LinkedIn: CLICKABLE */}
+                    {/* LinkedIn - CLICKABLE */}
                     {personal.linkedin && (
                         <ProfileLink
                             value={personal.linkedin}
                             type="linkedin"
-                            accentColor={accentColor}
                             border={Boolean(githubUrl || personal.portfolio)}
                         >
                             <FaLinkedin
@@ -295,12 +296,11 @@ const ProfessionalATSTemplate = ({
                         </ProfileLink>
                     )}
 
-                    {/* GitHub: CLICKABLE */}
+                    {/* GitHub - CLICKABLE */}
                     {githubUrl && (
                         <ProfileLink
                             value={githubUrl}
                             type="github"
-                            accentColor={accentColor}
                             border={Boolean(personal.portfolio)}
                         >
                             <FaGithub
@@ -311,12 +311,11 @@ const ProfessionalATSTemplate = ({
                         </ProfileLink>
                     )}
 
-                    {/* Portfolio: CLICKABLE */}
+                    {/* Portfolio - CLICKABLE */}
                     {personal.portfolio && (
                         <ProfileLink
                             value={personal.portfolio}
                             type="portfolio"
-                            accentColor={accentColor}
                         >
                             <Globe
                                 size={12}
@@ -394,6 +393,7 @@ const ProfessionalATSTemplate = ({
                         {experience.map((item, index) => (
                             <article key={item._id || index}>
                                 <div className="flex justify-between items-start gap-3">
+
                                     <div className="min-w-0">
                                         <h3 className="font-bold text-[12px]">
                                             {item.position}
@@ -407,6 +407,7 @@ const ProfessionalATSTemplate = ({
                                     <span className="shrink-0 text-right text-[11px] text-gray-700">
                                         {formatExperienceDate(item)}
                                     </span>
+
                                 </div>
 
                                 {item.description && (
@@ -463,6 +464,7 @@ const ProfessionalATSTemplate = ({
                         {education.map((item, index) => (
                             <article key={item._id || index}>
                                 <div className="flex justify-between items-start gap-3">
+
                                     <div>
                                         <h3 className="font-bold">
                                             {item.degree}
@@ -472,15 +474,14 @@ const ProfessionalATSTemplate = ({
                                         <p>{item.institution}</p>
 
                                         {item.gpa && (
-                                            <p>
-                                                GPA: {item.gpa}
-                                            </p>
+                                            <p>GPA: {item.gpa}</p>
                                         )}
                                     </div>
 
                                     <span className="shrink-0 text-[11px] text-gray-700">
                                         {formatDate(item.graduation_date)}
                                     </span>
+
                                 </div>
                             </article>
                         ))}
@@ -514,9 +515,7 @@ const ProfessionalATSTemplate = ({
 
                             return (
                                 <p key={item?._id || index}>
-                                    <span className="font-normal">
-                                        {name}
-                                    </span>
+                                    {name}
 
                                     {(issuer || year) && (
                                         <span>
