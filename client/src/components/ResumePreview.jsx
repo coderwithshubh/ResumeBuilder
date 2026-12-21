@@ -1,3 +1,4 @@
+
 import ClassicTemplate from "./templates/ClassicTemplate";
 import ModernTemplate from "./templates/ModernTemplate";
 import MinimalTemplate from "./templates/MinimalTemplate";
@@ -44,10 +45,10 @@ const ResumePreview = ({
     };
 
     return (
-        <div className="w-full bg-gray-100">
+        <div className="w-full min-w-0 bg-gray-100">
             <div
                 id="resume-preview"
-                className={`bg-white border border-gray-200 print:border-none print:shadow-none ${classes}`}
+                className={`w-full min-w-0 bg-white border border-gray-200 print:border-none print:shadow-none ${classes}`}
             >
                 {renderTemplate()}
             </div>
@@ -75,7 +76,7 @@ const ResumePreview = ({
                         print-color-adjust: exact !important;
                     }
 
-                    /* Hide the editor and every element outside the resume. */
+                    /* Hide everything outside the resume. */
                     body.resume-printing * {
                         visibility: hidden !important;
                     }
@@ -85,15 +86,15 @@ const ResumePreview = ({
                         visibility: visible !important;
                     }
 
-                    /* A4 width is 794px at the browser's 96dpi print scale. */
+                    /* Full A4 width for every template. */
                     body.resume-printing #resume-preview {
                         display: block !important;
                         position: absolute !important;
-                        top: 18px !important;
+                        top: 0 !important;
                         left: 0 !important;
                         width: 794px !important;
+                        min-width: 794px !important;
                         max-width: none !important;
-                        min-width: 0 !important;
                         height: auto !important;
                         min-height: 0 !important;
                         max-height: none !important;
@@ -105,25 +106,26 @@ const ResumePreview = ({
                         background: #ffffff !important;
                         overflow: visible !important;
                         transform: none !important;
-                        transform-origin: top left !important;
                         box-sizing: border-box !important;
                         -webkit-print-color-adjust: exact !important;
                         print-color-adjust: exact !important;
                     }
 
-                    /* Keep only the three approved profile hyperlinks. */
-                    body.resume-printing #resume-preview a[data-pdf-link="github"],
-                    body.resume-printing #resume-preview a[data-pdf-link="linkedin"],
-                    body.resume-printing #resume-preview a[data-pdf-link="portfolio"] {
-                        color: inherit !important;
-                        text-decoration: underline !important;
-                        pointer-events: auto !important;
+                    /* Allow the selected template to use the full width. */
+                    body.resume-printing #resume-preview > * {
+                        display: block !important;
+                        width: 100% !important;
+                        min-width: 0 !important;
+                        max-width: none !important;
+                        margin-left: 0 !important;
+                        margin-right: 0 !important;
+                        box-sizing: border-box !important;
                     }
 
                     body.resume-printing #resume-preview img {
                         max-width: 100% !important;
                         height: auto !important;
-                        object-fit: cover;
+                        object-fit: contain !important;
                     }
 
                     body.resume-printing #resume-preview h1,

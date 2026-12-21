@@ -1,7 +1,7 @@
+
 const A4_WIDTH_PX = 794;
 const A4_HEIGHT_PX = 1123;
-const PAGE_TOP_PX = 18;
-const PAGE_BOTTOM_PX = 18;
+const PAGE_MARGIN_PX = 0;
 
 const ALLOWED_PDF_LINKS = new Set([
     "github",
@@ -32,7 +32,7 @@ const waitForImages = async root => {
                 try {
                     await image.decode();
                 } catch {
-                    // A failed optional image must not block PDF export.
+                    // An optional broken image should not block PDF export.
                 }
             }
         })
@@ -44,6 +44,7 @@ const normalizeUrl = value => {
 
     try {
         const raw = value.trim();
+
         const url = new URL(
             /^https?:\/\//i.test(raw) ? raw : `https://${raw}`
         );
@@ -66,11 +67,18 @@ export const downloadResumeAsPDF = async () => {
     }
 
     if (document.body.classList.contains("resume-printing")) {
-        throw new Error("PDF export is already in progress.");
+        throw new Error("Resume PDF export is already in progress.");
     }
 
-    const originalStyle = resume.getAttribute("style");
+    const templateRoot = resume.firstElementChild;
+
+    const originalResumeStyle = resume.getAttribute("style");
+
+    const originalTemplateStyle =
+        templateRoot?.getAttribute("style") ?? null;
+
     const changedAnchors = [];
+
     let restored = false;
 
     const restore = () => {
@@ -78,6 +86,7 @@ export const downloadResumeAsPDF = async () => {
 
         restored = true;
 
+        // Restore original hyperlinks.
         changedAnchors.forEach(({ anchor, href, target, rel }) => {
             if (href === null) {
                 anchor.removeAttribute("href");
@@ -98,17 +107,29 @@ export const downloadResumeAsPDF = async () => {
             }
         });
 
-        if (originalStyle === null) {
+        // Restore original resume styles.
+        if (originalResumeStyle === null) {
             resume.removeAttribute("style");
         } else {
-            resume.setAttribute("style", originalStyle);
+            resume.setAttribute("style", originalResumeStyle);
+        }
+
+        // Restore original template styles.
+        if (templateRoot) {
+            if (originalTemplateStyle === null) {
+                templateRoot.removeAttribute("style");
+            } else {
+                templateRoot.setAttribute("style", originalTemplateStyle);
+            }
         }
 
         document.body.classList.remove("resume-printing");
+
         window.removeEventListener("afterprint", restore);
     };
 
     try {
+        // Wait for fonts, images and layout.
         if (document.fonts?.ready) {
             await document.fonts.ready;
         }
@@ -116,76 +137,202 @@ export const downloadResumeAsPDF = async () => {
         await waitForImages(resume);
         await waitForLayout();
 
-        // Give every template the same A4 content width before measuring.
-        resume.style.setProperty(
-            "width",
-            `${A4_WIDTH_PX}px`,
-            "important"
-        );
+        /*
+         * Set the layout to full A4 width.
+         * Remove the selected template's max-width restriction.
+         */
+        const setLayout = scale => {
+            const layoutWidth = A4_WIDTH_PX / scale;
 
-        resume.style.setProperty("max-width", "none", "important");
-        resume.style.setProperty("min-width", "0", "important");
-        resume.style.setProperty("height", "auto", "important");
-        resume.style.setProperty("min-height", "0", "important");
-        resume.style.setProperty("max-height", "none", "important");
-        resume.style.setProperty("margin", "0", "important");
-        resume.style.setProperty("padding", "0", "important");
-        resume.style.setProperty("border", "0", "important");
-        resume.style.setProperty("overflow", "visible", "important");
-        resume.style.setProperty("transform", "none", "important");
-        resume.style.setProperty("zoom", "1", "important");
+            resume.style.setProperty(
+                "position",
+                "absolute",
+                "important"
+            );
 
-        await waitForLayout();
+            resume.style.setProperty("top", "0", "important");
+            resume.style.setProperty("left", "0", "important");
 
-        const contentWidth = Math.max(
-            resume.scrollWidth,
-            resume.getBoundingClientRect().width
-        );
+            resume.style.setProperty(
+                "width",
+                `${layoutWidth}px`,
+                "important"
+            );
 
-        const contentHeight = Math.max(
-            resume.scrollHeight,
-            resume.getBoundingClientRect().height
-        );
+            resume.style.setProperty(
+                "min-width",
+                `${layoutWidth}px`,
+                "important"
+            );
 
-        if (!contentWidth || !contentHeight) {
-            throw new Error(
-                "Unable to measure the resume. Please reopen the preview and try again."
+            resume.style.setProperty(
+                "max-width",
+                "none",
+                "important"
+            );
+
+            resume.style.setProperty("height", "auto", "important");
+            resume.style.setProperty("min-height", "0", "important");
+            resume.style.setProperty("max-height", "none", "important");
+
+            resume.style.setProperty("margin", "0", "important");
+            resume.style.setProperty("padding", "0", "important");
+            resume.style.setProperty("border", "0", "important");
+
+            resume.style.setProperty(
+                "overflow",
+                "visible",
+                "important"
+            );
+
+            resume.style.setProperty("transform", "none", "important");
+
+            resume.style.setProperty(
+                "transform-origin",
+                "top left",
+                "important"
+            );
+
+            resume.style.setProperty(
+                "zoom",
+                String(scale),
+                "important"
+            );
+
+            resume.style.setProperty(
+                "box-sizing",
+                "border-box",
+                "important"
+            );
+
+            if (templateRoot) {
+                templateRoot.style.setProperty(
+                    "width",
+                    "100%",
+                    "important"
+                );
+
+                templateRoot.style.setProperty(
+                    "min-width",
+                    "0",
+                    "important"
+                );
+
+                templateRoot.style.setProperty(
+                    "max-width",
+                    "none",
+                    "important"
+                );
+
+                templateRoot.style.setProperty(
+                    "margin-left",
+                    "0",
+                    "important"
+                );
+
+                templateRoot.style.setProperty(
+                    "margin-right",
+                    "0",
+                    "important"
+                );
+
+                templateRoot.style.setProperty(
+                    "box-sizing",
+                    "border-box",
+                    "important"
+                );
+            }
+        };
+
+        /*
+         * Fit the complete resume into one A4 page.
+         * Layout width increases as scale decreases,
+         * so the visible resume continues to use the A4 width.
+         */
+        const availableHeight =
+            A4_HEIGHT_PX - PAGE_MARGIN_PX * 2;
+
+        let scale = 1;
+
+        let renderedHeight = 0;
+
+        for (let attempt = 0; attempt < 12; attempt += 1) {
+            setLayout(scale);
+
+            await waitForLayout();
+
+            renderedHeight = Math.max(
+                resume.getBoundingClientRect().height,
+                resume.scrollHeight * scale
+            );
+
+            const renderedWidth =
+                resume.getBoundingClientRect().width;
+
+            if (!renderedHeight || !renderedWidth) {
+                throw new Error(
+                    "Unable to measure the resume. Please reopen the preview and try again."
+                );
+            }
+
+            if (renderedHeight <= availableHeight + 1) {
+                break;
+            }
+
+            const nextScale =
+                scale *
+                (availableHeight / renderedHeight) *
+                0.995;
+
+            scale = Math.min(
+                scale,
+                Math.max(0.001, nextScale)
             );
         }
 
-        const availableHeight =
-            A4_HEIGHT_PX - PAGE_TOP_PX - PAGE_BOTTOM_PX;
+        // Apply the final scale.
+        setLayout(scale);
 
-        const scale = Math.min(
-            1,
-            A4_WIDTH_PX / contentWidth,
-            availableHeight / contentHeight
-        );
+        await waitForLayout();
 
-        // CSS zoom scales layout as well as appearance.
-        resume.style.setProperty("zoom", String(scale), "important");
+        const finalHeight =
+            resume.getBoundingClientRect().height;
 
-        // Preserve only the three explicitly permitted profile links.
+        if (finalHeight > availableHeight + 2) {
+            scale *=
+                (availableHeight / finalHeight) * 0.99;
+
+            setLayout(scale);
+
+            await waitForLayout();
+        }
+
+        /*
+         * Preserve only GitHub, LinkedIn and Portfolio.
+         * Other anchor hyperlinks are temporarily removed.
+         */
         resume.querySelectorAll("a").forEach(anchor => {
-            const originalHref = anchor.getAttribute("href");
-            const linkType = anchor.dataset.pdfLink;
+            const href = anchor.getAttribute("href");
 
-            const normalizedHref = ALLOWED_PDF_LINKS.has(linkType)
-                ? normalizeUrl(originalHref)
+            const type = anchor.dataset.pdfLink;
+
+            const normalized = ALLOWED_PDF_LINKS.has(type)
+                ? normalizeUrl(href)
                 : "";
 
             changedAnchors.push({
                 anchor,
-                href: originalHref,
+                href,
                 target: anchor.getAttribute("target"),
                 rel: anchor.getAttribute("rel")
             });
 
-            if (normalizedHref) {
-                anchor.setAttribute("href", normalizedHref);
+            if (normalized) {
+                anchor.setAttribute("href", normalized);
             } else {
-                // Keep visible text, but remove the hyperlink.
                 anchor.removeAttribute("href");
+                anchor.removeAttribute("target");
+                anchor.removeAttribute("rel");
             }
         });
 
@@ -193,7 +340,11 @@ export const downloadResumeAsPDF = async () => {
 
         await waitForLayout();
 
-        window.addEventListener("afterprint", restore, { once: true });
+        window.addEventListener(
+            "afterprint",
+            restore,
+            { once: true }
+        );
 
         window.print();
 
