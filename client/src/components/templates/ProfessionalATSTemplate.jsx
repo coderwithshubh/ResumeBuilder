@@ -1,4 +1,3 @@
-
 import {
     MapPin,
     Phone,
@@ -555,7 +554,7 @@ const ProfessionalATSTemplate = ({
                         Certifications
                     </SectionHeading>
 
-                    <div className="space-y-2">
+                    <div className="space-y-1">
                         {certifications.map((item, index) => {
                             const name =
                                 typeof item === "string"
@@ -573,21 +572,25 @@ const ProfessionalATSTemplate = ({
                                     : "";
 
                             return (
-                                <p
+                                <div
                                     key={item?._id || index}
-                                    className="text-[13px] leading-[1.4]"
+                                    className="flex items-start gap-2 text-[13px] leading-[1.4]"
                                 >
-                                    {name}
+                                    <span className="shrink-0">•</span>
 
-                                    {(issuer || year) && (
-                                        <span>
-                                            {" — "}
-                                            {[issuer, year]
-                                                .filter(Boolean)
-                                                .join(", ")}
-                                        </span>
-                                    )}
-                                </p>
+                                    <p>
+                                        {name}
+
+                                        {(issuer || year) && (
+                                            <span>
+                                                {" — "}
+                                                {[issuer, year]
+                                                    .filter(Boolean)
+                                                    .join(", ")}
+                                            </span>
+                                        )}
+                                    </p>
+                                </div>
                             );
                         })}
                     </div>
