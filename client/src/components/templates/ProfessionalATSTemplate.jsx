@@ -205,7 +205,7 @@ const ProfileLink = ({
 
 const SectionHeading = ({ children, accentColor }) => (
     <h2
-        className="text-[13px] font-bold uppercase tracking-[1px] pb-1 mb-2 border-b"
+        className="text-[14px] font-bold uppercase tracking-[0.8px] pb-1.5 mb-2.5 border-b"
         style={{
             color: accentColor || "#20AD9F",
             borderColor: accentColor || "#20AD9F"
@@ -225,8 +225,6 @@ const ProfessionalATSTemplate = ({
 }) => {
     const personal = data.personal_info || {};
 
-    // Only use the actual GitHub field.
-    // Never use the general website as a GitHub fallback.
     const githubUrl = personal.github || "";
 
     const skills = Array.isArray(data.skills)
@@ -265,18 +263,24 @@ const ProfessionalATSTemplate = ({
             .join(" – ");
     };
 
+    const readableATSStyle = {
+        fontFamily: "Arial, Helvetica, sans-serif",
+        fontSize: "13px",
+        lineHeight: 1.4,
+        color: "#292929",
+        boxSizing: "border-box"
+    };
+
     return (
         <main
-            className="professional-ats mx-auto w-full max-w-4xl bg-white px-8 py-7 text-[12px] leading-[1.4] text-gray-900"
-            style={{
-                fontFamily: "Arial, Helvetica, sans-serif"
-            }}
+            className="professional-ats mx-auto w-full max-w-4xl bg-white px-7 py-6 text-gray-900"
+            style={readableATSStyle}
         >
             {/* HEADER */}
             <header className="text-center mb-5">
 
                 <h1
-                    className="text-[25px] font-bold tracking-wide"
+                    className="text-[26px] font-bold tracking-wide"
                     style={{
                         color: accentColor || "#20AD9F"
                     }}
@@ -285,19 +289,19 @@ const ProfessionalATSTemplate = ({
                 </h1>
 
                 {(personal.profession || personal.job_title) && (
-                    <p className="mt-1 text-[14px] font-semibold tracking-wide text-gray-700">
+                    <p className="mt-1 text-[15px] font-semibold tracking-wide text-gray-700">
                         {personal.profession || personal.job_title}
                     </p>
                 )}
 
                 {/* CONTACT INFORMATION */}
-                <div className="mt-3 flex flex-wrap items-center justify-center text-[11px] text-gray-700">
+                <div className="mt-3 flex flex-wrap items-center justify-center text-[12px] text-gray-700">
 
-                    {/* Location - NOT CLICKABLE */}
+                    {/* Location */}
                     {personal.location && (
                         <div className="flex items-center gap-1.5 px-2 py-1 border-r border-gray-300">
                             <MapPin
-                                size={12}
+                                size={13}
                                 className="shrink-0"
                                 style={{ color: accentColor }}
                             />
@@ -305,11 +309,11 @@ const ProfessionalATSTemplate = ({
                         </div>
                     )}
 
-                    {/* Phone - NOT CLICKABLE */}
+                    {/* Phone */}
                     {personal.phone && (
                         <div className="flex items-center gap-1.5 px-2 py-1 border-r border-gray-300">
                             <Phone
-                                size={12}
+                                size={13}
                                 className="shrink-0"
                                 style={{ color: accentColor }}
                             />
@@ -317,11 +321,11 @@ const ProfessionalATSTemplate = ({
                         </div>
                     )}
 
-                    {/* Email - NOT CLICKABLE */}
+                    {/* Email */}
                     {personal.email && (
                         <div className="flex items-center gap-1.5 px-2 py-1 border-r border-gray-300">
                             <Mail
-                                size={12}
+                                size={13}
                                 className="shrink-0"
                                 style={{ color: accentColor }}
                             />
@@ -329,7 +333,7 @@ const ProfessionalATSTemplate = ({
                         </div>
                     )}
 
-                    {/* LinkedIn - CLICKABLE */}
+                    {/* LinkedIn */}
                     {personal.linkedin && (
                         <ProfileLink
                             value={personal.linkedin}
@@ -337,14 +341,14 @@ const ProfessionalATSTemplate = ({
                             border={Boolean(githubUrl || personal.portfolio)}
                         >
                             <FaLinkedin
-                                size={12}
+                                size={13}
                                 className="shrink-0"
                                 style={{ color: accentColor }}
                             />
                         </ProfileLink>
                     )}
 
-                    {/* GitHub - CLICKABLE */}
+                    {/* GitHub */}
                     {githubUrl && (
                         <ProfileLink
                             value={githubUrl}
@@ -352,21 +356,21 @@ const ProfessionalATSTemplate = ({
                             border={Boolean(personal.portfolio)}
                         >
                             <FaGithub
-                                size={12}
+                                size={13}
                                 className="shrink-0"
                                 style={{ color: accentColor }}
                             />
                         </ProfileLink>
                     )}
 
-                    {/* Portfolio - CLICKABLE */}
+                    {/* Portfolio */}
                     {personal.portfolio && (
                         <ProfileLink
                             value={personal.portfolio}
                             type="portfolio"
                         >
                             <Globe
-                                size={12}
+                                size={13}
                                 className="shrink-0"
                                 style={{ color: accentColor }}
                             />
@@ -383,7 +387,7 @@ const ProfessionalATSTemplate = ({
                         Professional Summary
                     </SectionHeading>
 
-                    <p className="text-justify whitespace-pre-line">
+                    <p className="text-[13px] leading-[1.45] text-justify whitespace-pre-line">
                         {data.professional_summary}
                     </p>
                 </section>
@@ -396,7 +400,7 @@ const ProfessionalATSTemplate = ({
                         Technical Skills
                     </SectionHeading>
 
-                    <div className="space-y-1">
+                    <div className="space-y-1.5">
                         {skills.map((skill, index) => {
                             const category = getSkillCategory(skill);
                             let skillText = getSkillText(skill);
@@ -415,7 +419,10 @@ const ProfessionalATSTemplate = ({
                             if (!skillText) return null;
 
                             return (
-                                <p key={skill?.id || index}>
+                                <p
+                                    key={skill?.id || index}
+                                    className="text-[13px] leading-[1.4]"
+                                >
                                     {category && (
                                         <strong className="font-bold">
                                             {category}:
@@ -443,23 +450,23 @@ const ProfessionalATSTemplate = ({
                                 <div className="flex justify-between items-start gap-3">
 
                                     <div className="min-w-0">
-                                        <h3 className="font-bold text-[12px]">
+                                        <h3 className="font-bold text-[13px]">
                                             {item.position}
                                         </h3>
 
-                                        <p className="font-medium">
+                                        <p className="font-medium text-[13px]">
                                             {item.company}
                                         </p>
                                     </div>
 
-                                    <span className="shrink-0 text-right text-[11px] text-gray-700">
+                                    <span className="shrink-0 text-right text-[12px] text-gray-700">
                                         {formatExperienceDate(item)}
                                     </span>
 
                                 </div>
 
                                 {item.description && (
-                                    <div className="mt-1 whitespace-pre-line">
+                                    <div className="mt-1 text-[13px] leading-[1.45] whitespace-pre-line">
                                         {item.description}
                                     </div>
                                 )}
@@ -479,19 +486,19 @@ const ProfessionalATSTemplate = ({
                     <div className="space-y-3">
                         {projects.map((project, index) => (
                             <article key={project._id || index}>
-                                <h3 className="font-bold">
+                                <h3 className="font-bold text-[13px]">
                                     {project.name}
                                 </h3>
 
                                 {getProjectTechnologies(project) && (
-                                    <p className="text-gray-700">
+                                    <p className="text-[12px] text-gray-700 mt-0.5">
                                         <strong>Technologies:</strong>{" "}
                                         {getProjectTechnologies(project)}
                                     </p>
                                 )}
 
                                 {project.description && (
-                                    <p className="mt-1 whitespace-pre-line">
+                                    <p className="mt-1 text-[13px] leading-[1.45] whitespace-pre-line">
                                         {project.description}
                                     </p>
                                 )}
@@ -514,22 +521,23 @@ const ProfessionalATSTemplate = ({
                                 <div className="flex justify-between items-start gap-3">
 
                                     <div className="min-w-0">
-                                        <h3 className="font-bold">
+                                        <h3 className="font-bold text-[13px]">
                                             {item.degree}
                                             {item.field && ` in ${item.field}`}
                                         </h3>
 
-                                        <p>{item.institution}</p>
+                                        <p className="text-[13px]">
+                                            {item.institution}
+                                        </p>
 
-                                        {/* CGPA / SGPA / Percentage / GPA / Grade / Marks */}
                                         {getEducationResult(item) && (
-                                            <p className="text-gray-700">
+                                            <p className="text-[12px] text-gray-700">
                                                 {getEducationResult(item)}
                                             </p>
                                         )}
                                     </div>
 
-                                    <span className="shrink-0 text-[11px] text-gray-700">
+                                    <span className="shrink-0 text-[12px] text-gray-700">
                                         {formatDate(item.graduation_date)}
                                     </span>
 
@@ -565,7 +573,10 @@ const ProfessionalATSTemplate = ({
                                     : "";
 
                             return (
-                                <p key={item?._id || index}>
+                                <p
+                                    key={item?._id || index}
+                                    className="text-[13px] leading-[1.4]"
+                                >
                                     {name}
 
                                     {(issuer || year) && (
@@ -590,7 +601,7 @@ const ProfessionalATSTemplate = ({
                         Languages
                     </SectionHeading>
 
-                    <p>
+                    <p className="text-[13px] leading-[1.4]">
                         {languages
                             .map(item =>
                                 typeof item === "string"

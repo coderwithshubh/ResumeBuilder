@@ -44,11 +44,9 @@ const MinimalImageTemplate = ({ data = {}, accentColor }) => {
             : `https://${url}`;
     };
 
-    // Keep GitHub and Portfolio as separate fields.
     const github = personal.github || "";
     const portfolio = personal.portfolio || "";
 
-    // Support old string-based and new category-based skills.
     const renderSkillGroups = () => {
         if (!Array.isArray(data.skills)) return [];
 
@@ -61,11 +59,7 @@ const MinimalImageTemplate = ({ data = {}, accentColor }) => {
                 };
             }
 
-            if (
-                skill &&
-                typeof skill === "object" &&
-                !Array.isArray(skill)
-            ) {
+            if (skill && typeof skill === "object" && !Array.isArray(skill)) {
                 return {
                     id: index,
                     category:
@@ -73,9 +67,7 @@ const MinimalImageTemplate = ({ data = {}, accentColor }) => {
                             ? skill.category
                             : "",
                     items: Array.isArray(skill.items)
-                        ? skill.items.filter(
-                            item => typeof item === "string"
-                        )
+                        ? skill.items.filter(item => typeof item === "string")
                         : []
                 };
             }
@@ -86,7 +78,6 @@ const MinimalImageTemplate = ({ data = {}, accentColor }) => {
 
     const skillGroups = renderSkillGroups();
 
-    // Support both string and object certification entries.
     const certifications = Array.isArray(data.certifications)
         ? data.certifications.filter(item =>
             typeof item === "string" ||
@@ -94,7 +85,6 @@ const MinimalImageTemplate = ({ data = {}, accentColor }) => {
         )
         : [];
 
-    // Support both string and object language entries.
     const languages = Array.isArray(data.languages) ? data.languages : [];
 
     const languageNames = languages
@@ -111,12 +101,29 @@ const MinimalImageTemplate = ({ data = {}, accentColor }) => {
             ? personal.image
             : "";
 
+    const headingClass =
+        "text-[14px] font-bold tracking-[1px] mb-3";
+
+    const sidebarTextClass =
+        "text-[13px] text-zinc-700 leading-[1.4]";
+
+    const mainTextClass =
+        "text-[13px] text-zinc-700 leading-[1.45]";
+
     return (
-        <div className="w-full max-w-5xl mx-auto bg-white text-zinc-800">
+        <div
+            className="minimal-image-template w-full max-w-5xl mx-auto bg-white text-zinc-800"
+            style={{
+                fontFamily: "Arial, Helvetica, sans-serif",
+                fontSize: "13px",
+                lineHeight: 1.4,
+                boxSizing: "border-box"
+            }}
+        >
             <div className="grid grid-cols-12">
 
                 {/* Profile Image */}
-                <div className="col-span-3 flex items-center justify-center p-4">
+                <div className="col-span-3 flex items-center justify-center p-3">
                     {profileImage && (
                         <img
                             src={profileImage}
@@ -127,37 +134,35 @@ const MinimalImageTemplate = ({ data = {}, accentColor }) => {
                 </div>
 
                 {/* Name and Profession */}
-                <div className="col-span-9 flex flex-col justify-center px-5 py-5">
-                    <h1
-                        className="text-3xl font-bold tracking-wide break-words"
-                        style={{ color: accentColor }}
-                    >
+                <div className="col-span-9 flex flex-col justify-center px-5 py-4">
+                    <h1 className="text-[26px] font-bold text-zinc-800 tracking-wide break-words">
                         {personal.full_name || "Your Name"}
                     </h1>
 
-                    <p className="uppercase text-zinc-600 font-medium text-sm tracking-widest mt-1">
-                        {personal.profession || "Profession"}
-                    </p>
+                    {personal.profession && (
+                        <p className="uppercase text-zinc-600 font-medium text-[14px] tracking-widest mt-1">
+                            {personal.profession}
+                        </p>
+                    )}
                 </div>
 
                 {/* Left Sidebar */}
-                <aside className="col-span-4 border-r border-zinc-400 px-5 py-5">
+                <aside className="col-span-4 border-r border-zinc-300 px-5 py-5">
 
                     {/* Contact */}
-                    <section className="mb-6">
+                    <section className="mb-5">
                         <h2
-                            className="text-sm font-semibold tracking-widest mb-3"
+                            className={headingClass}
                             style={{ color: accentColor }}
                         >
                             CONTACT
                         </h2>
 
-                        <div className="space-y-2 text-xs">
-
+                        <div className="space-y-2">
                             {personal.phone && (
                                 <div className="flex items-start gap-2">
-                                    <Phone size={14} className="shrink-0 mt-0.5" />
-                                    <span className="break-all">
+                                    <Phone size={15} className="shrink-0 mt-0.5" />
+                                    <span className={sidebarTextClass}>
                                         {personal.phone}
                                     </span>
                                 </div>
@@ -165,8 +170,8 @@ const MinimalImageTemplate = ({ data = {}, accentColor }) => {
 
                             {personal.email && (
                                 <div className="flex items-start gap-2 min-w-0">
-                                    <Mail size={14} className="shrink-0 mt-0.5" />
-                                    <span className="break-all min-w-0">
+                                    <Mail size={15} className="shrink-0 mt-0.5" />
+                                    <span className={`${sidebarTextClass} break-all min-w-0`}>
                                         {personal.email}
                                     </span>
                                 </div>
@@ -174,8 +179,8 @@ const MinimalImageTemplate = ({ data = {}, accentColor }) => {
 
                             {personal.location && (
                                 <div className="flex items-start gap-2">
-                                    <MapPin size={14} className="shrink-0 mt-0.5" />
-                                    <span className="break-words">
+                                    <MapPin size={15} className="shrink-0 mt-0.5" />
+                                    <span className={sidebarTextClass}>
                                         {personal.location}
                                     </span>
                                 </div>
@@ -183,13 +188,13 @@ const MinimalImageTemplate = ({ data = {}, accentColor }) => {
 
                             {personal.linkedin && (
                                 <div className="flex items-start gap-2 min-w-0">
-                                    <FaLinkedin size={14} className="shrink-0 mt-0.5" />
+                                    <FaLinkedin size={15} className="shrink-0 mt-0.5" />
                                     <a
-                                        data-pdf-link="linkedin"
                                         href={getUrl(personal.linkedin)}
+                                        data-pdf-link="linkedin"
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        className="break-all hover:underline"
+                                        className={`${sidebarTextClass} break-all hover:underline`}
                                     >
                                         {personal.linkedin}
                                     </a>
@@ -198,13 +203,13 @@ const MinimalImageTemplate = ({ data = {}, accentColor }) => {
 
                             {github && (
                                 <div className="flex items-start gap-2 min-w-0">
-                                    <FaGithub size={14} className="shrink-0 mt-0.5" />
+                                    <FaGithub size={15} className="shrink-0 mt-0.5" />
                                     <a
-                                        data-pdf-link="github"
                                         href={getUrl(github)}
+                                        data-pdf-link="github"
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        className="break-all hover:underline"
+                                        className={`${sidebarTextClass} break-all hover:underline`}
                                     >
                                         {github}
                                     </a>
@@ -213,13 +218,13 @@ const MinimalImageTemplate = ({ data = {}, accentColor }) => {
 
                             {portfolio && (
                                 <div className="flex items-start gap-2 min-w-0">
-                                    <Globe size={14} className="shrink-0 mt-0.5" />
+                                    <Globe size={15} className="shrink-0 mt-0.5" />
                                     <a
-                                        data-pdf-link="portfolio"
                                         href={getUrl(portfolio)}
+                                        data-pdf-link="portfolio"
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        className="break-all hover:underline"
+                                        className={`${sidebarTextClass} break-all hover:underline`}
                                     >
                                         {portfolio}
                                     </a>
@@ -230,33 +235,37 @@ const MinimalImageTemplate = ({ data = {}, accentColor }) => {
 
                     {/* Education */}
                     {data.education?.length > 0 && (
-                        <section className="mb-6">
+                        <section className="mb-5">
                             <h2
-                                className="text-sm font-semibold tracking-widest mb-3"
+                                className={headingClass}
                                 style={{ color: accentColor }}
                             >
                                 EDUCATION
                             </h2>
 
-                            <div className="space-y-3 text-xs">
+                            <div className="space-y-3">
                                 {data.education.map((edu, index) => (
                                     <div key={edu?._id || index}>
-                                        <p className="font-semibold uppercase">
+                                        <p className="font-bold text-[13px] uppercase">
                                             {edu.degree}
                                         </p>
 
-                                        {edu.field && <p>{edu.field}</p>}
+                                        {edu.field && (
+                                            <p className={sidebarTextClass}>
+                                                {edu.field}
+                                            </p>
+                                        )}
 
-                                        <p className="text-zinc-600">
+                                        <p className={sidebarTextClass}>
                                             {edu.institution}
                                         </p>
 
-                                        <p className="text-zinc-500">
+                                        <p className="text-[12px] text-zinc-500">
                                             {formatDate(edu.graduation_date)}
                                         </p>
 
                                         {getEducationResult(edu) && (
-                                            <p className="text-zinc-500">
+                                            <p className="text-[12px] text-zinc-500">
                                                 {getEducationResult(edu)}
                                             </p>
                                         )}
@@ -268,29 +277,26 @@ const MinimalImageTemplate = ({ data = {}, accentColor }) => {
 
                     {/* Certifications */}
                     {certifications.length > 0 && (
-                        <section className="mb-6">
+                        <section className="mb-5">
                             <h2
-                                className="text-sm font-semibold tracking-widest mb-3"
+                                className={headingClass}
                                 style={{ color: accentColor }}
                             >
                                 CERTIFICATIONS
                             </h2>
 
-                            <div className="space-y-2 text-xs text-zinc-700">
+                            <div className="space-y-2">
                                 {certifications.map((item, index) => (
                                     <div key={item?._id || index}>
-                                        <span
-                                            className="font-normal"
-                                            style={{ fontWeight: 400 }}
-                                        >
+                                        <p className={sidebarTextClass}>
                                             {typeof item === "string"
                                                 ? item
                                                 : item?.name || item?.title || ""}
-                                        </span>
+                                        </p>
 
                                         {typeof item === "object" && item &&
                                             [item.issuer, item.year].filter(Boolean).length > 0 && (
-                                                <p className="text-zinc-500">
+                                                <p className="text-[12px] text-zinc-500">
                                                     {[item.issuer, item.year]
                                                         .filter(Boolean)
                                                         .join(" • ")}
@@ -304,17 +310,19 @@ const MinimalImageTemplate = ({ data = {}, accentColor }) => {
 
                     {/* Languages */}
                     {languageNames.length > 0 && (
-                        <section className="mb-6">
+                        <section className="mb-5">
                             <h2
-                                className="text-sm font-semibold tracking-widest mb-3"
+                                className={headingClass}
                                 style={{ color: accentColor }}
                             >
                                 LANGUAGES
                             </h2>
 
-                            <div className="space-y-1 text-xs text-zinc-700">
+                            <div className="space-y-1">
                                 {languageNames.map((language, index) => (
-                                    <p key={index}>{language}</p>
+                                    <p key={index} className={sidebarTextClass}>
+                                        {language}
+                                    </p>
                                 ))}
                             </div>
                         </section>
@@ -326,15 +334,15 @@ const MinimalImageTemplate = ({ data = {}, accentColor }) => {
 
                     {/* Summary */}
                     {data.professional_summary && (
-                        <section className="mb-6">
+                        <section className="mb-5">
                             <h2
-                                className="text-sm font-semibold tracking-widest mb-3"
+                                className={headingClass}
                                 style={{ color: accentColor }}
                             >
                                 SUMMARY
                             </h2>
 
-                            <p className="text-sm text-zinc-700 leading-relaxed whitespace-pre-line">
+                            <p className={mainTextClass}>
                                 {data.professional_summary}
                             </p>
                         </section>
@@ -342,9 +350,9 @@ const MinimalImageTemplate = ({ data = {}, accentColor }) => {
 
                     {/* Experience */}
                     {data.experience?.length > 0 && (
-                        <section className="mb-6">
+                        <section className="mb-5">
                             <h2
-                                className="text-sm font-semibold tracking-widest mb-3"
+                                className={headingClass}
                                 style={{ color: accentColor }}
                             >
                                 EXPERIENCE
@@ -354,17 +362,17 @@ const MinimalImageTemplate = ({ data = {}, accentColor }) => {
                                 {data.experience.map((exp, index) => (
                                     <div key={exp?._id || index}>
                                         <div className="flex justify-between items-start gap-2">
-                                            <div>
-                                                <h3 className="text-sm font-semibold">
+                                            <div className="min-w-0">
+                                                <h3 className="text-[14px] font-bold">
                                                     {exp.position}
                                                 </h3>
 
-                                                <p className="text-xs text-zinc-700">
+                                                <p className="text-[13px] text-zinc-700">
                                                     {exp.company}
                                                 </p>
                                             </div>
 
-                                            <span className="text-xs text-zinc-500 whitespace-nowrap">
+                                            <span className="text-[12px] text-zinc-500 whitespace-nowrap shrink-0">
                                                 {formatDate(exp.start_date)} -{" "}
                                                 {exp.is_current
                                                     ? "Present"
@@ -373,7 +381,7 @@ const MinimalImageTemplate = ({ data = {}, accentColor }) => {
                                         </div>
 
                                         {exp.description && (
-                                            <p className="text-xs text-zinc-700 leading-relaxed mt-2 whitespace-pre-line">
+                                            <p className={`${mainTextClass} mt-2 whitespace-pre-line`}>
                                                 {exp.description}
                                             </p>
                                         )}
@@ -385,9 +393,9 @@ const MinimalImageTemplate = ({ data = {}, accentColor }) => {
 
                     {/* Projects */}
                     {data.project?.length > 0 && (
-                        <section className="mb-6">
+                        <section className="mb-5">
                             <h2
-                                className="text-sm font-semibold tracking-widest mb-3"
+                                className={headingClass}
                                 style={{ color: accentColor }}
                             >
                                 PROJECTS
@@ -396,18 +404,18 @@ const MinimalImageTemplate = ({ data = {}, accentColor }) => {
                             <div className="space-y-4">
                                 {data.project.map((project, index) => (
                                     <div key={project?._id || index}>
-                                        <h3 className="text-sm font-semibold">
+                                        <h3 className="text-[14px] font-bold">
                                             {project.name}
                                         </h3>
 
                                         {project.type && (
-                                            <p className="text-xs font-medium text-zinc-600">
+                                            <p className="text-[12px] font-medium text-zinc-600">
                                                 {project.type}
                                             </p>
                                         )}
 
                                         {project.description && (
-                                            <p className="text-xs text-zinc-700 leading-relaxed mt-1">
+                                            <p className={`${mainTextClass} mt-1`}>
                                                 {project.description}
                                             </p>
                                         )}
@@ -419,24 +427,24 @@ const MinimalImageTemplate = ({ data = {}, accentColor }) => {
 
                     {/* Skills */}
                     {skillGroups.length > 0 && (
-                        <section className="mb-6">
+                        <section className="mb-5">
                             <h2
-                                className="text-sm font-semibold tracking-widest mb-3"
+                                className={headingClass}
                                 style={{ color: accentColor }}
                             >
                                 SKILLS
                             </h2>
 
-                            <div className="space-y-2 text-xs">
+                            <div className="space-y-2">
                                 {skillGroups.map(skill => (
                                     <div key={skill.id}>
                                         {skill.category && (
-                                            <p className="font-semibold">
+                                            <p className="font-bold text-[13px]">
                                                 {skill.category}
                                             </p>
                                         )}
 
-                                        <p className="text-zinc-700">
+                                        <p className={mainTextClass}>
                                             {skill.items.join(", ")}
                                         </p>
                                     </div>

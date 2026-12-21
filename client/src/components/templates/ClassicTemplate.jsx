@@ -2,19 +2,6 @@
 import { Mail, Phone, MapPin, Globe } from "lucide-react";
 import { FaLinkedin, FaGithub } from "react-icons/fa";
 
-// Section heading with horizontal line below each heading
-const SectionHeading = ({ children, accentColor }) => (
-    <h2
-        className="text-xl font-semibold mb-4 pb-2 border-b"
-        style={{
-            color: accentColor,
-            borderColor: accentColor
-        }}
-    >
-        {children}
-    </h2>
-);
-
 const getEducationResult = (edu) => {
     const type = edu?.resultType || (edu?.gpa ? "gpa" : "");
     const value = edu?.result || edu?.gpa || "";
@@ -34,6 +21,18 @@ const getEducationResult = (edu) => {
 
     return `${labels[type] || "Result"}: ${value}${suffix}`;
 };
+
+const SectionHeading = ({ children, accentColor }) => (
+    <h2
+        className="text-[14px] font-bold mb-3 pb-1.5 border-b"
+        style={{
+            color: accentColor,
+            borderColor: accentColor
+        }}
+    >
+        {children}
+    </h2>
+);
 
 const ClassicTemplate = ({ data = {}, accentColor }) => {
     const personal = data?.personal_info || {};
@@ -57,7 +56,7 @@ const ClassicTemplate = ({ data = {}, accentColor }) => {
         return /^https?:\/\//i.test(url) ? url : `https://${url}`;
     };
 
-    const github = personal.github || personal.website || "";
+    const github = personal.github || "";
     const portfolio = personal.portfolio || "";
 
     const renderSkillGroups = () => {
@@ -109,59 +108,63 @@ const ClassicTemplate = ({ data = {}, accentColor }) => {
         .filter(Boolean);
 
     return (
-        <div className="max-w-4xl mx-auto p-8 bg-white text-gray-800 leading-relaxed">
-
-            {/* Header - No horizontal line */}
-            <header className="text-center mb-8">
+        <div
+            className="classic-template max-w-4xl mx-auto px-7 py-6 bg-white text-gray-800"
+            style={{
+                fontFamily: "Arial, Helvetica, sans-serif",
+                fontSize: "13px",
+                lineHeight: 1.4,
+                color: "#292929",
+                boxSizing: "border-box"
+            }}
+        >
+            {/* Header */}
+            <header className="text-center mb-5">
                 <h1
-                    className="text-3xl font-bold mb-2"
+                    className="text-[24px] font-bold mb-1"
                     style={{ color: accentColor }}
                 >
                     {personal.full_name || "Your Name"}
                 </h1>
 
                 {personal.profession && (
-                    <p className="font-semibold mb-3">
+                    <p className="text-[15px] font-semibold mb-2">
                         {personal.profession}
                     </p>
                 )}
 
-                {/* Contact Details and Profile Links */}
-                <div
-                    className="flex flex-wrap justify-center gap-4 text-sm"
-                    style={{ color: accentColor }}
-                >
+                <div className="flex flex-wrap justify-center gap-x-3 gap-y-1 text-[12px] text-gray-600">
                     {personal.email && (
                         <div className="flex items-center gap-1">
-                            <Mail className="size-4" />
+                            <Mail className="size-3.5" />
                             <span>{personal.email}</span>
                         </div>
                     )}
 
                     {personal.phone && (
                         <div className="flex items-center gap-1">
-                            <Phone className="size-4" />
+                            <Phone className="size-3.5" />
                             <span>{personal.phone}</span>
                         </div>
                     )}
 
                     {personal.location && (
                         <div className="flex items-center gap-1">
-                            <MapPin className="size-4" />
+                            <MapPin className="size-3.5" />
                             <span>{personal.location}</span>
                         </div>
                     )}
 
                     {personal.linkedin && (
                         <a
-                            data-pdf-link="linkedin"
                             href={getUrl(personal.linkedin)}
+                            data-pdf-link="linkedin"
                             target="_blank"
                             rel="noopener noreferrer"
                             className="flex items-center gap-1 break-all hover:underline"
                         >
                             <FaLinkedin
-                                className="size-4 shrink-0"
+                                className="size-3.5 shrink-0"
                                 style={{ color: accentColor }}
                             />
                             <span>{personal.linkedin}</span>
@@ -170,14 +173,14 @@ const ClassicTemplate = ({ data = {}, accentColor }) => {
 
                     {github && (
                         <a
-                            data-pdf-link="github"
                             href={getUrl(github)}
+                            data-pdf-link="github"
                             target="_blank"
                             rel="noopener noreferrer"
                             className="flex items-center gap-1 break-all hover:underline"
                         >
                             <FaGithub
-                                className="size-4 shrink-0"
+                                className="size-3.5 shrink-0"
                                 style={{ color: accentColor }}
                             />
                             <span>{github}</span>
@@ -186,14 +189,14 @@ const ClassicTemplate = ({ data = {}, accentColor }) => {
 
                     {portfolio && (
                         <a
-                            data-pdf-link="portfolio"
                             href={getUrl(portfolio)}
+                            data-pdf-link="portfolio"
                             target="_blank"
                             rel="noopener noreferrer"
                             className="flex items-center gap-1 break-all hover:underline"
                         >
                             <Globe
-                                className="size-4 shrink-0"
+                                className="size-3.5 shrink-0"
                                 style={{ color: accentColor }}
                             />
                             <span>{portfolio}</span>
@@ -204,12 +207,12 @@ const ClassicTemplate = ({ data = {}, accentColor }) => {
 
             {/* Professional Summary */}
             {data.professional_summary && (
-                <section className="mb-6">
+                <section className="mb-4">
                     <SectionHeading accentColor={accentColor}>
                         PROFESSIONAL SUMMARY
                     </SectionHeading>
 
-                    <p className="text-gray-700 leading-relaxed">
+                    <p className="text-[13px] text-gray-700 leading-[1.4]">
                         {data.professional_summary}
                     </p>
                 </section>
@@ -217,21 +220,21 @@ const ClassicTemplate = ({ data = {}, accentColor }) => {
 
             {/* Technical Skills */}
             {skillGroups.length > 0 && (
-                <section className="mb-6">
+                <section className="mb-4">
                     <SectionHeading accentColor={accentColor}>
                         TECHNICAL SKILLS
                     </SectionHeading>
 
-                    <div className="space-y-3">
+                    <div className="space-y-2">
                         {skillGroups.map(skill => (
                             <div key={skill.id}>
                                 {skill.category && (
-                                    <h3 className="font-bold text-gray-900 mb-1">
+                                    <h3 className="font-bold text-[13px] text-gray-900 mb-0.5">
                                         {skill.category}
                                     </h3>
                                 )}
 
-                                <p className="text-gray-700 leading-relaxed">
+                                <p className="text-[13px] text-gray-700 leading-[1.4]">
                                     {skill.items.join(", ")}
                                 </p>
                             </div>
@@ -242,30 +245,30 @@ const ClassicTemplate = ({ data = {}, accentColor }) => {
 
             {/* Work Experience */}
             {data.experience?.length > 0 && (
-                <section className="mb-6">
+                <section className="mb-4">
                     <SectionHeading accentColor={accentColor}>
                         WORK EXPERIENCE
                     </SectionHeading>
 
-                    <div className="space-y-4">
+                    <div className="space-y-3">
                         {data.experience.map((exp, index) => (
                             <div
                                 key={exp?._id || index}
-                                className="border-l-4 pl-4"
+                                className="border-l-[3px] pl-3"
                                 style={{ borderColor: accentColor }}
                             >
-                                <div className="flex justify-between items-start mb-2">
+                                <div className="flex justify-between items-start gap-3 mb-1">
                                     <div>
-                                        <h3 className="font-semibold text-gray-900">
+                                        <h3 className="font-bold text-[13px] text-gray-900">
                                             {exp.position}
                                         </h3>
 
-                                        <p className="text-gray-700 font-medium">
+                                        <p className="text-[13px] text-gray-700 font-medium">
                                             {exp.company}
                                         </p>
                                     </div>
 
-                                    <div className="text-right text-sm text-gray-600">
+                                    <div className="text-right text-[12px] text-gray-600 shrink-0">
                                         <p>
                                             {formatDate(exp.start_date)} -{" "}
                                             {exp.is_current
@@ -276,7 +279,7 @@ const ClassicTemplate = ({ data = {}, accentColor }) => {
                                 </div>
 
                                 {exp.description && (
-                                    <div className="text-gray-700 leading-relaxed whitespace-pre-line">
+                                    <div className="text-[13px] text-gray-700 leading-[1.4] whitespace-pre-line">
                                         {exp.description}
                                     </div>
                                 )}
@@ -288,30 +291,30 @@ const ClassicTemplate = ({ data = {}, accentColor }) => {
 
             {/* Projects */}
             {data.project?.length > 0 && (
-                <section className="mb-6">
+                <section className="mb-4">
                     <SectionHeading accentColor={accentColor}>
                         PROJECTS
                     </SectionHeading>
 
-                    <div className="space-y-3">
+                    <div className="space-y-2.5">
                         {data.project.map((proj, index) => (
                             <div
                                 key={proj?._id || index}
-                                className="border-l-4 pl-4"
+                                className="border-l-[3px] pl-3"
                                 style={{ borderColor: accentColor }}
                             >
-                                <h3 className="font-semibold text-gray-800">
+                                <h3 className="font-bold text-[13px] text-gray-800">
                                     {proj.name}
                                 </h3>
 
                                 {proj.type && (
-                                    <p className="text-sm font-medium text-gray-600 mt-1">
+                                    <p className="text-[12px] font-medium text-gray-600 mt-0.5">
                                         {proj.type}
                                     </p>
                                 )}
 
                                 {proj.description && (
-                                    <p className="text-gray-600">
+                                    <p className="text-[13px] text-gray-700 leading-[1.4]">
                                         {proj.description}
                                     </p>
                                 )}
@@ -323,34 +326,34 @@ const ClassicTemplate = ({ data = {}, accentColor }) => {
 
             {/* Education */}
             {data.education?.length > 0 && (
-                <section className="mb-6">
+                <section className="mb-4">
                     <SectionHeading accentColor={accentColor}>
                         EDUCATION
                     </SectionHeading>
 
-                    <div className="space-y-3">
+                    <div className="space-y-2.5">
                         {data.education.map((edu, index) => (
                             <div
                                 key={edu?._id || index}
-                                className="flex justify-between items-start"
+                                className="flex justify-between items-start gap-3"
                             >
                                 <div>
-                                    <h3 className="font-semibold text-gray-900">
+                                    <h3 className="font-bold text-[13px] text-gray-900">
                                         {edu.degree} {edu.field && `in ${edu.field}`}
                                     </h3>
 
-                                    <p className="text-gray-700">
+                                    <p className="text-[13px] text-gray-700">
                                         {edu.institution}
                                     </p>
 
                                     {getEducationResult(edu) && (
-                                        <p className="text-sm text-gray-600">
+                                        <p className="text-[12px] text-gray-600">
                                             {getEducationResult(edu)}
                                         </p>
                                     )}
                                 </div>
 
-                                <div className="text-sm text-gray-600">
+                                <div className="text-[12px] text-gray-600 shrink-0">
                                     {formatDate(edu.graduation_date)}
                                 </div>
                             </div>
@@ -361,28 +364,25 @@ const ClassicTemplate = ({ data = {}, accentColor }) => {
 
             {/* Certifications */}
             {certifications.length > 0 && (
-                <section className="mb-6">
+                <section className="mb-4">
                     <SectionHeading accentColor={accentColor}>
                         CERTIFICATIONS
                     </SectionHeading>
 
-                    <div className="space-y-2">
+                    <div className="space-y-1.5">
                         {certifications.map((item, index) => (
                             <div
                                 key={item?._id || index}
-                                className="text-gray-700"
+                                className="text-[13px] text-gray-700"
                             >
-                                <span
-                                    className="font-normal"
-                                    style={{ fontWeight: 400 }}
-                                >
+                                <span className="font-normal">
                                     {typeof item === "string"
                                         ? item
                                         : item?.name || item?.title || ""}
                                 </span>
 
                                 {typeof item === "object" && item && (
-                                    <span className="text-sm text-gray-600">
+                                    <span className="text-[12px] text-gray-600">
                                         {[item.issuer, item.year].filter(Boolean).length > 0 &&
                                             ` — ${[item.issuer, item.year].filter(Boolean).join(" • ")}`}
                                     </span>
@@ -395,12 +395,12 @@ const ClassicTemplate = ({ data = {}, accentColor }) => {
 
             {/* Languages */}
             {languageNames.length > 0 && (
-                <section className="mb-6">
+                <section className="mb-2">
                     <SectionHeading accentColor={accentColor}>
                         LANGUAGES
                     </SectionHeading>
 
-                    <p className="text-gray-700">
+                    <p className="text-[13px] text-gray-700">
                         {languageNames.join(", ")}
                     </p>
                 </section>

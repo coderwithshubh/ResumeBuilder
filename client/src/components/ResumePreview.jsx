@@ -63,11 +63,11 @@ const ResumePreview = ({
                     html,
                     body {
                         width: 210mm !important;
-                        height: 297mm !important;
                         min-height: 297mm !important;
+                        height: auto !important;
                         margin: 0 !important;
                         padding: 0 !important;
-                        overflow: hidden !important;
+                        overflow: visible !important;
                         background: #ffffff !important;
                     }
 
@@ -76,7 +76,7 @@ const ResumePreview = ({
                         print-color-adjust: exact !important;
                     }
 
-                    /* Hide everything outside the resume. */
+                    /* Hide all elements outside the resume. */
                     body.resume-printing * {
                         visibility: hidden !important;
                     }
@@ -86,48 +86,59 @@ const ResumePreview = ({
                         visibility: visible !important;
                     }
 
-                    /* Full A4 width for every template. */
+                    /* A4 page dimensions. */
                     body.resume-printing #resume-preview {
                         display: block !important;
                         position: absolute !important;
                         top: 0 !important;
                         left: 0 !important;
-                        width: 794px !important;
-                        min-width: 794px !important;
-                        max-width: none !important;
+
+                        width: 210mm !important;
+                        min-width: 210mm !important;
+                        max-width: 210mm !important;
+
                         height: auto !important;
                         min-height: 0 !important;
                         max-height: none !important;
+
                         margin: 0 !important;
                         padding: 0 !important;
-                        border: 0 !important;
+
+                        border: none !important;
                         border-radius: 0 !important;
                         box-shadow: none !important;
+
                         background: #ffffff !important;
                         overflow: visible !important;
+
                         transform: none !important;
                         box-sizing: border-box !important;
+
                         -webkit-print-color-adjust: exact !important;
                         print-color-adjust: exact !important;
                     }
 
-                    /* Allow the selected template to use the full width. */
+                    /* Make selected template use full A4 width. */
                     body.resume-printing #resume-preview > * {
                         display: block !important;
                         width: 100% !important;
                         min-width: 0 !important;
-                        max-width: none !important;
+                        max-width: 100% !important;
+
                         margin-left: 0 !important;
                         margin-right: 0 !important;
+
                         box-sizing: border-box !important;
                     }
 
+                    /* Image adjustment. */
                     body.resume-printing #resume-preview img {
                         max-width: 100% !important;
                         height: auto !important;
                         object-fit: contain !important;
                     }
 
+                    /* Avoid splitting headings from their content. */
                     body.resume-printing #resume-preview h1,
                     body.resume-printing #resume-preview h2,
                     body.resume-printing #resume-preview h3,
@@ -136,6 +147,7 @@ const ResumePreview = ({
                         page-break-after: avoid !important;
                     }
 
+                    /* Preserve colors while printing. */
                     body.resume-printing #resume-preview,
                     body.resume-printing #resume-preview * {
                         -webkit-print-color-adjust: exact !important;
@@ -148,3 +160,4 @@ const ResumePreview = ({
 };
 
 export default ResumePreview;
+

@@ -42,7 +42,7 @@ const ModernTemplate = ({ data = {}, accentColor }) => {
         return /^https?:\/\//i.test(url) ? url : `https://${url}`;
     };
 
-    const github = personal.github || personal.website || "";
+    const github = personal.github || "";
     const portfolio = personal.portfolio || "";
 
     const renderSkillGroups = () => {
@@ -91,42 +91,53 @@ const ModernTemplate = ({ data = {}, accentColor }) => {
         .map(name => typeof name === "string" ? name.trim() : "")
         .filter(Boolean);
 
-    return (
-        <div className="max-w-4xl mx-auto bg-white text-gray-800">
+    const sectionHeadingClass =
+        "text-[16px] font-bold mb-3 pb-1.5 border-b border-gray-200";
 
+    return (
+        <div
+            className="modern-template max-w-4xl mx-auto bg-white text-gray-800"
+            style={{
+                fontFamily: "Arial, Helvetica, sans-serif",
+                fontSize: "13px",
+                lineHeight: 1.4,
+                color: "#292929",
+                boxSizing: "border-box"
+            }}
+        >
             {/* Header */}
             <header
-                className="p-8 text-white"
+                className="px-7 py-5 text-white"
                 style={{ backgroundColor: accentColor }}
             >
-                <h1 className="text-4xl font-light mb-3">
+                <h1 className="text-[26px] font-bold mb-1">
                     {personal.full_name || "Your Name"}
                 </h1>
 
                 {personal.profession && (
-                    <p className="text-lg mb-4">
+                    <p className="text-[15px] font-medium mb-3">
                         {personal.profession}
                     </p>
                 )}
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 text-[12px]">
                     {personal.email && (
-                        <div className="flex items-center gap-2">
-                            <Mail className="size-4 shrink-0" />
-                            <span>{personal.email}</span>
+                        <div className="flex items-center gap-2 min-w-0">
+                            <Mail className="size-3.5 shrink-0" />
+                            <span className="break-all">{personal.email}</span>
                         </div>
                     )}
 
                     {personal.phone && (
                         <div className="flex items-center gap-2">
-                            <Phone className="size-4 shrink-0" />
+                            <Phone className="size-3.5 shrink-0" />
                             <span>{personal.phone}</span>
                         </div>
                     )}
 
                     {personal.location && (
-                        <div className="flex items-center gap-2">
-                            <MapPin className="size-4 shrink-0" />
+                        <div className="flex items-center gap-2 min-w-0">
+                            <MapPin className="size-3.5 shrink-0" />
                             <span>{personal.location}</span>
                         </div>
                     )}
@@ -136,12 +147,11 @@ const ModernTemplate = ({ data = {}, accentColor }) => {
                             target="_blank"
                             rel="noopener noreferrer"
                             href={getUrl(personal.linkedin)}
+                            data-pdf-link="linkedin"
                             className="flex items-center gap-2 min-w-0 hover:underline"
                         >
-                            <FaLinkedin className="size-4 shrink-0" />
-                            <span className="break-all text-xs">
-                                {personal.linkedin}
-                            </span>
+                            <FaLinkedin className="size-3.5 shrink-0" />
+                            <span className="break-all">{personal.linkedin}</span>
                         </a>
                     )}
 
@@ -150,12 +160,11 @@ const ModernTemplate = ({ data = {}, accentColor }) => {
                             target="_blank"
                             rel="noopener noreferrer"
                             href={getUrl(github)}
+                            data-pdf-link="github"
                             className="flex items-center gap-2 min-w-0 hover:underline"
                         >
-                            <FaGithub className="size-4 shrink-0" />
-                            <span className="break-all text-xs">
-                                {github}
-                            </span>
+                            <FaGithub className="size-3.5 shrink-0" />
+                            <span className="break-all">{github}</span>
                         </a>
                     )}
 
@@ -164,27 +173,29 @@ const ModernTemplate = ({ data = {}, accentColor }) => {
                             target="_blank"
                             rel="noopener noreferrer"
                             href={getUrl(portfolio)}
+                            data-pdf-link="portfolio"
                             className="flex items-center gap-2 min-w-0 hover:underline"
                         >
-                            <Globe className="size-4 shrink-0" />
-                            <span className="break-all text-xs">
-                                {portfolio}
-                            </span>
+                            <Globe className="size-3.5 shrink-0" />
+                            <span className="break-all">{portfolio}</span>
                         </a>
                     )}
                 </div>
             </header>
 
-            <div className="p-8">
+            <main className="px-7 py-5">
 
                 {/* Professional Summary */}
                 {data.professional_summary && (
-                    <section className="mb-8">
-                        <h2 className="text-2xl font-light mb-4 pb-2 border-b border-gray-200">
+                    <section className="mb-5">
+                        <h2
+                            className={sectionHeadingClass}
+                            style={{ color: accentColor }}
+                        >
                             Professional Summary
                         </h2>
 
-                        <p className="text-gray-700">
+                        <p className="text-[13px] text-gray-700 leading-[1.45]">
                             {data.professional_summary}
                         </p>
                     </section>
@@ -192,33 +203,36 @@ const ModernTemplate = ({ data = {}, accentColor }) => {
 
                 {/* Experience */}
                 {data.experience?.length > 0 && (
-                    <section className="mb-8">
-                        <h2 className="text-2xl font-light mb-6 pb-2 border-b border-gray-200">
+                    <section className="mb-5">
+                        <h2
+                            className={sectionHeadingClass}
+                            style={{ color: accentColor }}
+                        >
                             Experience
                         </h2>
 
-                        <div className="space-y-6">
+                        <div className="space-y-4">
                             {data.experience.map((exp, index) => (
                                 <div
                                     key={exp?._id || index}
-                                    className="relative pl-6 border-l"
+                                    className="relative pl-4 border-l-2"
                                     style={{ borderLeftColor: accentColor }}
                                 >
-                                    <div className="flex justify-between items-start mb-2">
-                                        <div>
-                                            <h3 className="text-xl font-medium text-gray-900">
+                                    <div className="flex justify-between items-start gap-3 mb-1">
+                                        <div className="min-w-0">
+                                            <h3 className="text-[14px] font-bold text-gray-900">
                                                 {exp.position}
                                             </h3>
 
                                             <p
-                                                className="font-medium"
+                                                className="text-[13px] font-semibold"
                                                 style={{ color: accentColor }}
                                             >
                                                 {exp.company}
                                             </p>
                                         </div>
 
-                                        <div className="text-sm text-gray-500 bg-gray-100 px-3 py-1 rounded">
+                                        <div className="text-[11px] text-gray-600 bg-gray-100 px-2 py-1 rounded shrink-0">
                                             {formatDate(exp.start_date)} -{" "}
                                             {exp.is_current
                                                 ? "Present"
@@ -227,7 +241,7 @@ const ModernTemplate = ({ data = {}, accentColor }) => {
                                     </div>
 
                                     {exp.description && (
-                                        <div className="text-gray-700 leading-relaxed mt-3 whitespace-pre-line">
+                                        <div className="text-[13px] text-gray-700 leading-[1.45] mt-1 whitespace-pre-line">
                                             {exp.description}
                                         </div>
                                     )}
@@ -239,25 +253,28 @@ const ModernTemplate = ({ data = {}, accentColor }) => {
 
                 {/* Projects */}
                 {data.project?.length > 0 && (
-                    <section className="mb-8">
-                        <h2 className="text-2xl font-light mb-4 pb-2 border-b border-gray-200">
+                    <section className="mb-5">
+                        <h2
+                            className={sectionHeadingClass}
+                            style={{ color: accentColor }}
+                        >
                             Projects
                         </h2>
 
-                        <div className="space-y-6">
+                        <div className="space-y-4">
                             {data.project.map((project, index) => (
                                 <div
                                     key={project?._id || index}
-                                    className="relative pl-6 border-l"
+                                    className="relative pl-4 border-l-2"
                                     style={{ borderLeftColor: accentColor }}
                                 >
-                                    <h3 className="text-lg font-medium text-gray-900">
+                                    <h3 className="text-[14px] font-bold text-gray-900">
                                         {project.name}
                                     </h3>
 
                                     {project.type && (
                                         <p
-                                            className="text-sm font-medium mt-1"
+                                            className="text-[12px] font-semibold mt-0.5"
                                             style={{ color: accentColor }}
                                         >
                                             {project.type}
@@ -265,7 +282,7 @@ const ModernTemplate = ({ data = {}, accentColor }) => {
                                     )}
 
                                     {project.description && (
-                                        <div className="text-gray-700 leading-relaxed text-sm mt-3">
+                                        <div className="text-[13px] text-gray-700 leading-[1.4] mt-1 whitespace-pre-line">
                                             {project.description}
                                         </div>
                                     )}
@@ -275,32 +292,35 @@ const ModernTemplate = ({ data = {}, accentColor }) => {
                     </section>
                 )}
 
-                <div className="grid sm:grid-cols-2 gap-8">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-7 gap-y-5">
 
                     {/* Education */}
                     {data.education?.length > 0 && (
                         <section>
-                            <h2 className="text-2xl font-light mb-4 pb-2 border-b border-gray-200">
+                            <h2
+                                className={sectionHeadingClass}
+                                style={{ color: accentColor }}
+                            >
                                 Education
                             </h2>
 
-                            <div className="space-y-4">
+                            <div className="space-y-3">
                                 {data.education.map((edu, index) => (
                                     <div key={edu?._id || index}>
-                                        <h3 className="font-semibold text-gray-900">
+                                        <h3 className="text-[13px] font-bold text-gray-900">
                                             {edu.degree} {edu.field && `in ${edu.field}`}
                                         </h3>
 
-                                        <p className="text-gray-700">
+                                        <p className="text-[13px] text-gray-700">
                                             {edu.institution}
                                         </p>
 
-                                        <p className="text-sm text-gray-500">
+                                        <p className="text-[12px] text-gray-600">
                                             {formatDate(edu.graduation_date)}
                                         </p>
 
                                         {getEducationResult(edu) && (
-                                            <p className="text-sm text-gray-500">
+                                            <p className="text-[12px] text-gray-600">
                                                 {getEducationResult(edu)}
                                             </p>
                                         )}
@@ -313,7 +333,10 @@ const ModernTemplate = ({ data = {}, accentColor }) => {
                     {/* Skills */}
                     {skillGroups.length > 0 && (
                         <section>
-                            <h2 className="text-2xl font-light mb-4 pb-2 border-b border-gray-200">
+                            <h2
+                                className={sectionHeadingClass}
+                                style={{ color: accentColor }}
+                            >
                                 Skills
                             </h2>
 
@@ -321,12 +344,12 @@ const ModernTemplate = ({ data = {}, accentColor }) => {
                                 {skillGroups.map(skill => (
                                     <div key={skill.id}>
                                         {skill.category && (
-                                            <h3 className="font-semibold text-gray-900">
+                                            <h3 className="text-[13px] font-bold text-gray-900 mb-0.5">
                                                 {skill.category}
                                             </h3>
                                         )}
 
-                                        <p className="text-gray-700 text-sm">
+                                        <p className="text-[13px] text-gray-700 leading-[1.4]">
                                             {skill.items.join(", ")}
                                         </p>
                                     </div>
@@ -338,14 +361,17 @@ const ModernTemplate = ({ data = {}, accentColor }) => {
                     {/* Certifications */}
                     {certifications.length > 0 && (
                         <section>
-                            <h2 className="text-2xl font-light mb-4 pb-2 border-b border-gray-200">
+                            <h2
+                                className={sectionHeadingClass}
+                                style={{ color: accentColor }}
+                            >
                                 Certifications
                             </h2>
 
                             <div className="space-y-2">
                                 {certifications.map((item, index) => (
                                     <div key={item?._id || index}>
-                                        <span className="font-normal">
+                                        <span className="text-[13px] text-gray-800">
                                             {typeof item === "string"
                                                 ? item
                                                 : item?.name || item?.title || ""}
@@ -353,7 +379,7 @@ const ModernTemplate = ({ data = {}, accentColor }) => {
 
                                         {typeof item === "object" && item &&
                                             [item.issuer, item.year].filter(Boolean).length > 0 && (
-                                                <p className="text-sm text-gray-500">
+                                                <p className="text-[12px] text-gray-600">
                                                     {[item.issuer, item.year]
                                                         .filter(Boolean)
                                                         .join(" • ")}
@@ -368,17 +394,20 @@ const ModernTemplate = ({ data = {}, accentColor }) => {
                     {/* Languages */}
                     {languageNames.length > 0 && (
                         <section>
-                            <h2 className="text-2xl font-light mb-4 pb-2 border-b border-gray-200">
+                            <h2
+                                className={sectionHeadingClass}
+                                style={{ color: accentColor }}
+                            >
                                 Languages
                             </h2>
 
-                            <p className="text-gray-700">
+                            <p className="text-[13px] text-gray-700">
                                 {languageNames.join(", ")}
                             </p>
                         </section>
                     )}
                 </div>
-            </div>
+            </main>
         </div>
     );
 };
